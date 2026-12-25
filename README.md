@@ -4,9 +4,7 @@
 
 # ECOTRACK
 
-**E-Waste Intake, Privacy-Safe Tracking & Evidence-Based Chain of Custody**
-
-*Safe preparation → Structured intake → Verifiable handoff → Honest outcome.*
+**E-Waste Collection, Recycling stage Tracking & Evidence-Based Chain of Custody**
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=flat-square&logo=javascript&logoColor=080808)](#tech-stack)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=080808)](#tech-stack)
