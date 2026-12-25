@@ -1,5 +1,6 @@
-import { StatusBadge, VerificationBadge } from './Badges.jsx';
-import { formatDateTime } from '../utils/statusMeta.js';
+import { ShieldCheck, Sparkles } from 'lucide-react';
+import { StatusBadge } from './Badges.jsx';
+import { VERIFICATION_META, formatDateTime } from '../utils/statusMeta.js';
 
 /**
  * Renders the privacy-safe public chain-of-custody timeline.
@@ -15,25 +16,42 @@ export function CustodyTimeline({ events = [] }) {
   }
 
   return (
-    <ol className="relative space-y-6 border-l border-[#2C2C2C] pl-6">
+    <ol className="relative space-y-6 border-l border-[#242424] pl-6">
       {events.map((event, idx) => {
         const isLatest = idx === events.length - 1;
+        const verMeta = VERIFICATION_META[event.verificationLevel];
+        const VerIcon = event.verificationLevel === 'FACILITY_CONFIRMED' ? ShieldCheck : Sparkles;
+        const verColor =
+          event.verificationLevel === 'FACILITY_CONFIRMED' ||
+          event.verificationLevel === 'DEMO_SIMULATED'
+            ? 'text-[#D4FF00]'
+            : event.verificationLevel === 'OPERATOR_LOGGED'
+              ? 'text-amber-300'
+              : 'text-[#777777]';
+
         return (
           <li key={`${event.toStatus}-${event.createdAt}-${idx}`} className="relative">
             <span
-              className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-[#080808] ${
-                isLatest ? 'border-[#D4FF00]' : 'border-[#666666]'
+              className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-[#0D0D0D] ${
+                isLatest ? 'border-[#D4FF00]' : 'border-[#555555]'
               }`}
               aria-hidden="true"
             />
-            <div className="flex flex-wrap items-center gap-2.5">
-              <StatusBadge status={event.toStatus} />
-              <span className="font-mono text-[11px] text-[#888888]">
-                {formatDateTime(event.createdAt)}
-              </span>
-            </div>
-            <div className="mt-2">
-              <VerificationBadge level={event.verificationLevel} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <StatusBadge status={event.toStatus} />
+                <span className="font-mono text-[11px] text-[#888888]">
+                  {formatDateTime(event.createdAt)}
+                </span>
+              </div>
+              {verMeta && (
+                <span
+                  className={`inline-flex items-center gap-1 font-mono text-[10px] tracking-wider uppercase ${verColor}`}
+                >
+                  <VerIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{verMeta.label}</span>
+                </span>
+              )}
             </div>
             {event.hubOrFacility && (
               <p className="mt-2 font-mono text-xs text-[#F5F5EB]/85">
