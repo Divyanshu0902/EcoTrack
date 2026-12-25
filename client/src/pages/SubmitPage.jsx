@@ -560,12 +560,12 @@ export function SubmitPage() {
                       )}
                     </fieldset>
 
-                    {selectedItem?.safetyWarning && (
+                    {(selectedItem?.hazardWarning || selectedItem?.safetyWarning) && (
                       <div className="flex items-start gap-3 border-l-2 border-rose-500/80 bg-[#141414] px-4 py-3 text-xs leading-5 text-rose-200">
                         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
                         <span>
                           <strong className="font-mono uppercase text-rose-300">{selectedItem.name}:</strong>{' '}
-                          {selectedItem.safetyWarning}
+                          {selectedItem.hazardWarning || selectedItem.safetyWarning}
                         </span>
                       </div>
                     )}
@@ -733,49 +733,49 @@ export function SubmitPage() {
 
                 {/* STEP 3: HANDOVER & CONTACT */}
                 {step === 3 && (
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     <fieldset>
-                      <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
-                        03 // INTAKE METHOD *
+                      <legend className="font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
+                        Intake Method
                       </legend>
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-3 grid grid-cols-2 divide-x divide-[#1F1F1F] border-y border-[#1F1F1F]">
                         {[
                           {
                             value: 'DROP_OFF',
-                            title: 'Drop-Off at Hub',
-                            desc:
-                              hubs.length > 0
-                                ? 'Hand off item at a listed collection hub.'
-                                : 'No verified hubs listed yet — choose Pickup or check Drop Offs.',
+                            title: 'Drop-Off',
+                            desc: hubs.length > 0 ? 'Hand off at a listed hub' : 'No hubs listed yet',
                           },
                           {
                             value: 'PICKUP',
-                            title: 'Pickup Coordination',
-                            desc: 'Provide general locality and phone or email.',
+                            title: 'Pickup',
+                            desc: 'Coordinate collection',
                           },
-                        ].map((opt) => (
-                          <label
-                            key={opt.value}
-                            className={`cursor-pointer p-4 transition-colors ${
-                              form.intakeMethod === opt.value
-                                ? 'bg-[#161616] ring-1 ring-[#D4FF00]'
-                                : 'bg-[#111111] ring-1 ring-[#262626] hover:ring-[#444444]'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="intakeMethod"
-                              value={opt.value}
-                              checked={form.intakeMethod === opt.value}
-                              onChange={(e) => updateField('intakeMethod', e.target.value)}
-                              className="sr-only"
-                            />
-                            <span className="block font-mono text-xs font-bold tracking-wider text-[#F5F5EB] uppercase">
-                              {opt.title}
-                            </span>
-                            <span className="mt-1 block text-xs text-[#888888]">{opt.desc}</span>
-                          </label>
-                        ))}
+                        ].map((opt) => {
+                          const selected = form.intakeMethod === opt.value;
+                          return (
+                            <label
+                              key={opt.value}
+                              className={`cursor-pointer px-4 py-4 transition-colors ${
+                                selected
+                                  ? 'bg-[#121212] text-[#D4FF00]'
+                                  : 'bg-transparent text-[#888888] hover:bg-[#0E0E0E] hover:text-[#F5F5EB]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="intakeMethod"
+                                value={opt.value}
+                                checked={selected}
+                                onChange={(e) => updateField('intakeMethod', e.target.value)}
+                                className="sr-only"
+                              />
+                              <span className="block font-mono text-xs font-semibold tracking-wider uppercase">
+                                {opt.title}
+                              </span>
+                              <span className="mt-1 block text-xs text-[#777777]">{opt.desc}</span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </fieldset>
 
@@ -783,9 +783,9 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="hubId"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Select Drop-Off Hub *
+                          Drop-Off Hub
                         </label>
                         <select
                           id="hubId"
@@ -793,7 +793,7 @@ export function SubmitPage() {
                           value={form.hubId}
                           onChange={(e) => updateField('hubId', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.hubId)}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-[#080808] py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         >
                           <option value="">
                             {hubs.length > 0 ? 'Choose a hub...' : 'No hubs currently listed'}
@@ -805,16 +805,16 @@ export function SubmitPage() {
                           ))}
                         </select>
                         {fieldErrors.hubId && (
-                          <p className="mt-1 font-mono text-xs text-rose-400">{fieldErrors.hubId}</p>
+                          <p className="mt-1.5 font-mono text-xs text-rose-400">{fieldErrors.hubId}</p>
                         )}
                       </div>
                     ) : (
                       <div>
                         <label
                           htmlFor="pickupArea"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          General Locality / Pickup Area *
+                          Pickup Area
                         </label>
                         <input
                           id="pickupArea"
@@ -823,26 +823,26 @@ export function SubmitPage() {
                           maxLength={160}
                           value={form.pickupArea}
                           onChange={(e) => updateField('pickupArea', e.target.value)}
-                          placeholder="Neighborhood or sector (avoid full street address)"
+                          placeholder="Neighborhood or sector"
                           aria-invalid={Boolean(fieldErrors.pickupArea)}
                           aria-describedby={fieldErrors.pickupArea ? 'pickupArea-err' : undefined}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] placeholder-[#666666] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.pickupArea && (
-                          <p id="pickupArea-err" className="mt-1 font-mono text-xs text-rose-400">
+                          <p id="pickupArea-err" className="mt-1.5 font-mono text-xs text-rose-400">
                             {fieldErrors.pickupArea}
                           </p>
                         )}
                       </div>
                     )}
 
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-8 sm:grid-cols-2">
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterName"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Name or Organization Contact *
+                          Contact Name
                         </label>
                         <input
                           id="submitterName"
@@ -853,12 +853,13 @@ export function SubmitPage() {
                           maxLength={120}
                           value={form.submitterName}
                           onChange={(e) => updateField('submitterName', e.target.value)}
+                          placeholder="Your name or organization"
                           aria-invalid={Boolean(fieldErrors.submitterName)}
                           aria-describedby={fieldErrors.submitterName ? 'name-err' : undefined}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.submitterName && (
-                          <p id="name-err" className="mt-1 font-mono text-xs text-rose-400">
+                          <p id="name-err" className="mt-1.5 font-mono text-xs text-rose-400">
                             {fieldErrors.submitterName}
                           </p>
                         )}
@@ -867,9 +868,9 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="submitterEmail"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Email {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
+                          Email {form.intakeMethod === 'PICKUP' ? '(or Phone)' : '(Optional)'}
                         </label>
                         <input
                           id="submitterEmail"
@@ -881,12 +882,13 @@ export function SubmitPage() {
                           spellCheck={false}
                           value={form.submitterEmail}
                           onChange={(e) => updateField('submitterEmail', e.target.value)}
+                          placeholder="you@example.com"
                           aria-invalid={Boolean(fieldErrors.submitterEmail)}
                           aria-describedby={fieldErrors.submitterEmail ? 'email-err' : undefined}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.submitterEmail && (
-                          <p id="email-err" className="mt-1 font-mono text-xs text-rose-400">
+                          <p id="email-err" className="mt-1.5 font-mono text-xs text-rose-400">
                             {fieldErrors.submitterEmail}
                           </p>
                         )}
@@ -895,9 +897,9 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="contactPhone"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Phone {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
+                          Phone {form.intakeMethod === 'PICKUP' ? '(or Email)' : '(Optional)'}
                         </label>
                         <input
                           id="contactPhone"
@@ -906,12 +908,13 @@ export function SubmitPage() {
                           autoComplete="tel"
                           value={form.contactPhone}
                           onChange={(e) => updateField('contactPhone', e.target.value)}
+                          placeholder="+91 98765 43210"
                           aria-invalid={Boolean(fieldErrors.contactPhone)}
                           aria-describedby={fieldErrors.contactPhone ? 'phone-err' : undefined}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.contactPhone && (
-                          <p id="phone-err" className="mt-1 font-mono text-xs text-rose-400">
+                          <p id="phone-err" className="mt-1.5 font-mono text-xs text-rose-400">
                             {fieldErrors.contactPhone}
                           </p>
                         )}
@@ -920,18 +923,19 @@ export function SubmitPage() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterNotes"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Notes for Staff (Optional, private)
+                          Notes (Optional)
                         </label>
                         <textarea
                           id="submitterNotes"
                           name="submitterNotes"
-                          rows={2}
+                          rows={1}
                           maxLength={500}
                           value={form.submitterNotes}
                           onChange={(e) => updateField('submitterNotes', e.target.value)}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          placeholder="Private handling or access notes"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -959,67 +963,140 @@ export function SubmitPage() {
 
                 {/* STEP 4: REVIEW & CONFIRM */}
                 {step === 4 && (
-                  <div className="space-y-6">
-                    <div className="bg-[#121212] p-6 ring-1 ring-[#262626]">
-                      <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D4FF00] uppercase">
-                        04 // REVIEW SUMMARY
-                      </p>
-                      <dl className="mt-5 grid gap-5 text-xs sm:grid-cols-2">
-                        <div>
-                          <dt className="font-mono text-[#888888] uppercase">Category</dt>
-                          <dd className="mt-1 text-sm font-semibold text-[#F5F5EB]">
-                            {selectedItem?.name || '—'}
-                          </dd>
+                  <div className="space-y-10">
+                    {/* Clean Visual Header */}
+                    <div className="grid items-center gap-6 sm:grid-cols-12">
+                      {selectedItem && (
+                        <div className="sm:col-span-4">
+                          <CategoryImage
+                            slug={selectedItem.slug}
+                            name={selectedItem.name}
+                            variant="line"
+                          />
                         </div>
-                        <div>
-                          <dt className="font-mono text-[#888888] uppercase">Quantity &amp; Condition</dt>
-                          <dd className="mt-1 text-sm text-[#F5F5EB]">
-                            {form.quantity} × ({form.condition})
-                          </dd>
+                      )}
+
+                      <div className="space-y-5 sm:col-span-8">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <h2 className="font-display text-4xl tracking-wide text-[#F5F5EB] uppercase">
+                              {selectedItem?.name || '—'}
+                            </h2>
+                            {form.customLabel.trim() && (
+                              <p className="mt-1 font-mono text-xs text-[#888888]">
+                                {form.customLabel.trim()}
+                              </p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setStep(1)}
+                            className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                          >
+                            Edit
+                          </button>
                         </div>
+
+                        <div className="flex flex-wrap items-center gap-8">
+                          <div className="flex items-center gap-2.5">
+                            <ConditionGlyph value={form.condition} selected />
+                            <div>
+                              <p className="font-mono text-[10px] text-[#777777] uppercase">
+                                Condition
+                              </p>
+                              <p className="font-mono text-xs text-[#F5F5EB]">
+                                {CONDITION_OPTIONS.find((c) => c.value === form.condition)?.label ||
+                                  form.condition}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div>
+                            <p className="font-mono text-[10px] text-[#777777] uppercase">Quantity</p>
+                            <p className="font-mono text-xs text-[#F5F5EB]">
+                              {form.quantity} unit{Number(form.quantity) === 1 ? '' : 's'}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="font-mono text-[10px] text-[#777777] uppercase">Source</p>
+                            <p className="font-mono text-xs text-[#F5F5EB]">
+                              {SOURCE_OPTIONS.find((s) => s.value === form.sourceType)?.label ||
+                                form.sourceType}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Clean Borderless Handover & Contact */}
+                    <dl className="grid gap-8 sm:grid-cols-2">
+                      <div className="flex items-start justify-between gap-4">
                         <div>
-                          <dt className="font-mono text-[#888888] uppercase">Handover</dt>
-                          <dd className="mt-1 text-sm text-[#F5F5EB]">
+                          <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                            Handover
+                          </dt>
+                          <dd className="mt-1.5 text-sm text-[#F5F5EB]">
                             {form.intakeMethod === 'DROP_OFF'
-                              ? `Drop-Off (${selectedHub?.name || 'Selected hub'})`
-                              : `Pickup (${form.pickupArea})`}
+                              ? `Drop-Off · ${selectedHub?.name || 'Selected hub'}`
+                              : `Pickup · ${form.pickupArea}`}
                           </dd>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                        >
+                          Edit
+                        </button>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-4">
                         <div>
-                          <dt className="font-mono text-[#888888] uppercase">Contact (Private)</dt>
-                          <dd className="mt-1 text-sm text-[#F5F5EB]">
+                          <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                            Contact (Private)
+                          </dt>
+                          <dd className="mt-1.5 text-sm text-[#F5F5EB]">
                             {form.submitterName}
                             {form.contactPhone ? ` · ${form.contactPhone}` : ''}
                             {form.submitterEmail ? ` · ${form.submitterEmail}` : ''}
                           </dd>
                         </div>
-                      </dl>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    </dl>
 
                     {selectedItem?.hazardLevel === 'HIGH' && (
-                      <div className="border-l-2 border-rose-500 bg-[#141414] p-5 text-xs">
-                        <div className="flex items-start gap-2.5 text-rose-200">
+                      <div className="space-y-3 pt-2 text-xs">
+                        <p className="flex items-start gap-2.5 leading-5 text-[#A3A39B]">
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
                           <span>
-                            <strong className="font-mono uppercase text-rose-300">High-Hazard Notice:</strong>{' '}
-                            {selectedItem.safetyWarning}
+                            {selectedItem.hazardWarning ||
+                              selectedItem.safetyWarning ||
+                              'Handle intact and avoid damaging glass or battery cells prior to handoff.'}
                           </span>
-                        </div>
-                        <label className="mt-4 flex cursor-pointer items-start gap-2.5 border-t border-[#242424] pt-4 text-[#F5F5EB]">
+                        </p>
+                        <label className="flex cursor-pointer items-center gap-2.5 text-[#F5F5EB]">
                           <input
                             type="checkbox"
                             checked={form.hazardAcknowledged}
                             onChange={(e) => updateField('hazardAcknowledged', e.target.checked)}
                             aria-invalid={Boolean(fieldErrors.hazardAcknowledged)}
-                            className="mt-0.5 h-4 w-4 accent-[#D4FF00]"
+                            className="h-4 w-4 accent-[#D4FF00]"
                           />
                           <span>
-                            I have read the safety warning and will package this item safely before
-                            handoff. *
+                            I have read the safety notice and will package this item safely before
+                            handoff.
                           </span>
                         </label>
                         {fieldErrors.hazardAcknowledged && (
-                          <p className="mt-1.5 font-mono text-xs text-rose-400">
+                          <p className="font-mono text-xs text-rose-400">
                             {fieldErrors.hazardAcknowledged}
                           </p>
                         )}
