@@ -315,7 +315,17 @@ export function SubmitPage() {
                     <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     <span>Intake Confirmed</span>
                   </p>
-                  {created.isDemo && <DemoBadge label="DEMO" />}
+                  <div className="flex items-center gap-2.5">
+                    {created.isDemo && <DemoBadge label="DEMO" />}
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="no-print inline-flex items-center gap-1.5 border border-[#333333] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
+                    >
+                      <Printer className="h-3 w-3" aria-hidden="true" />
+                      <span>Print</span>
+                    </button>
+                  </div>
                 </div>
                 <h1 className="mt-3 font-display text-5xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-6xl">
                   {created.referenceCode}
@@ -378,14 +388,6 @@ export function SubmitPage() {
                 <span>Open Tracker</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 border border-[#333333] px-4 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
-              >
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Print</span>
-              </button>
               <button
                 type="button"
                 onClick={handleReset}
