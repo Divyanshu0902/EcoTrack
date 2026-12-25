@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#0A0A0A" />
+
+  <!-- Subtle bottom chassis feet -->
+  <path d="M106 184 V189 C106 191 108 192 110 192 H118 C120 192 121 191 121 189 V186" stroke="#5A5A55" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M148 186 V191 C148 193 150 194 152 194 H160 C162 194 163 193 163 191 V185" stroke="#5A5A55" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M204 166 V171 C204 173 206 174 208 174 H214 C216 174 217 173 217 171 V162" stroke="#5A5A55" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Outer chassis silhouette (smooth 3/4 mid-tower proportions with rounded corners) -->
+  <!-- Front face -->
+  <path
+    d="M102 66 C102 62 104 60 108 60 L156 64 C159 64 161 66 161 70 V181 C161 185 159 187 155 187 L107 183 C104 183 102 181 102 177 Z"
+    stroke="#A3A39B"
+    stroke-width="1.35"
+    stroke-linejoin="round"
+  />
+  <!-- Top face -->
+  <path
+    d="M104 61 L156 46 C159 45 162 45 166 46 L216 50 C219 50 221 52 221 55 L161 68"
+    stroke="#A3A39B"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Right side panel -->
+  <path
+    d="M161 68 L221 55 V158 C221 161 219 163 216 164 L161 185"
+    stroke="#A3A39B"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Smooth recessed side panel with corner fastener dots -->
+  <path
+    d="M169 75 C169 73 170 72 172 71 L211 63 C213 62 214 63 214 66 V151 C214 153 213 155 211 156 L172 170 C170 171 169 170 169 168 Z"
+    stroke="#5A5A55"
+    stroke-width="0.9"
+    stroke-linejoin="round"
+  />
+  <circle cx="174" cy="76" r="1" stroke="#5A5A55" stroke-width="0.9" />
+  <circle cx="209" cy="68" r="1" stroke="#5A5A55" stroke-width="0.9" />
+  <circle cx="174" cy="164" r="1" stroke="#5A5A55" stroke-width="0.9" />
+  <circle cx="209" cy="151" r="1" stroke="#5A5A55" stroke-width="0.9" />
+
+  <!-- Top panel subtle I/O strip -->
+  <circle cx="152" cy="56" r="2.2" stroke="#A3A39B" stroke-width="1" />
+  <line x1="162" y1="54" x2="170" y2="53" stroke="#5A5A55" stroke-width="1" stroke-linecap="round" />
+  <line x1="175" y1="53" x2="181" y2="52" stroke="#5A5A55" stroke-width="1" stroke-linecap="round" />
+
+  <!-- Front panel smooth intake frame + horizontal minimalist vents -->
+  <circle cx="131" cy="77" r="4.5" stroke="#A3A39B" stroke-width="1.2" />
+  <path
+    d="M112 94 C112 91 114 90 116 90 L146 92 C148 92 150 94 150 96 V168 C150 170 148 171 146 171 L116 168 C114 168 112 167 112 164 Z"
+    stroke="#5A5A55"
+    stroke-width="0.9"
+  />
+  <line x1="119" y1="104" x2="143" y2="106" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+  <line x1="119" y1="114" x2="143" y2="116" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+  <line x1="119" y1="124" x2="143" y2="126" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+  <line x1="119" y1="134" x2="143" y2="136" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+  <line x1="119" y1="144" x2="143" y2="146" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+  <line x1="119" y1="154" x2="143" y2="156" stroke="#5A5A55" stroke-width="0.9" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#0A0A0A" />
+  <!-- Power bank (right) -->
+  <rect x="164" y="62" width="76" height="122" rx="8" stroke="#A3A39B" stroke-width="1.4" />
+  <rect x="172" y="70" width="60" height="106" rx="4" stroke="#5A5A55" stroke-width="0.9" />
+  <!-- Ports & LED dots on power bank -->
+  <rect x="182" y="80" width="16" height="6" rx="2" stroke="#A3A39B" stroke-width="1.1" />
+  <rect x="206" y="80" width="16" height="6" rx="2" stroke="#A3A39B" stroke-width="1.1" />
+  <circle cx="190" cy="158" r="1.8" stroke="#A3A39B" stroke-width="1.1" />
+  <circle cx="198" cy="158" r="1.8" stroke="#A3A39B" stroke-width="1.1" />
+  <circle cx="206" cy="158" r="1.8" stroke="#A3A39B" stroke-width="1.1" />
+  <circle cx="214" cy="158" r="1.8" stroke="#5A5A55" stroke-width="1.1" />
+
+  <!-- Cylindrical cell 1 (left) -->
+  <rect x="80" y="92" width="24" height="92" rx="3" stroke="#A3A39B" stroke-width="1.4" />
+  <rect x="87" y="86" width="10" height="6" rx="1" stroke="#A3A39B" stroke-width="1.2" />
+  <line x1="80" y1="106" x2="104" y2="106" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="80" y1="170" x2="104" y2="170" stroke="#5A5A55" stroke-width="0.9" />
+
+  <!-- Cylindrical cell 2 (middle-left) -->
+  <rect x="114" y="80" width="26" height="104" rx="3" stroke="#A3A39B" stroke-width="1.4" />
+  <rect x="122" y="74" width="10" height="6" rx="1" stroke="#A3A39B" stroke-width="1.2" />
+  <line x1="114" y1="96" x2="140" y2="96" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="114" y1="168" x2="140" y2="168" stroke="#5A5A55" stroke-width="0.9" />
+</svg>

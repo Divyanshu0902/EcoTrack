@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#0A0A0A" />
+  <!-- Tablet (left) -->
+  <rect x="74" y="54" width="106" height="136" rx="8" stroke="#A3A39B" stroke-width="1.4" />
+  <rect x="82" y="64" width="90" height="116" rx="2" stroke="#5A5A55" stroke-width="0.9" />
+  <circle cx="127" cy="59" r="1.4" stroke="#A3A39B" stroke-width="1" />
+
+  <!-- Smartphone (right) -->
+  <rect x="196" y="84" width="52" height="106" rx="8" stroke="#A3A39B" stroke-width="1.4" />
+  <rect x="201" y="92" width="42" height="90" rx="3" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="216" y1="88" x2="228" y2="88" stroke="#A3A39B" stroke-width="1.1" stroke-linecap="round" />
+  <line x1="214" y1="185" x2="230" y2="185" stroke="#5A5A55" stroke-width="1" stroke-linecap="round" />
+</svg>

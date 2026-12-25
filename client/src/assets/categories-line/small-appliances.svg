@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#0A0A0A" />
+  <!-- Compact Wi-Fi router (back) -->
+  <rect x="100" y="96" width="120" height="22" rx="4" stroke="#A3A39B" stroke-width="1.4" />
+  <line x1="118" y1="54" x2="118" y2="96" stroke="#A3A39B" stroke-width="1.4" stroke-linecap="round" />
+  <line x1="202" y1="54" x2="202" y2="96" stroke="#A3A39B" stroke-width="1.4" stroke-linecap="round" />
+  <circle cx="122" cy="107" r="1.5" stroke="#A3A39B" stroke-width="1" />
+  <circle cx="132" cy="107" r="1.5" stroke="#A3A39B" stroke-width="1" />
+  <circle cx="142" cy="107" r="1.5" stroke="#5A5A55" stroke-width="1" />
+
+  <!-- Minimalist keyboard (front-left) -->
+  <rect x="64" y="136" width="136" height="48" rx="4" stroke="#A3A39B" stroke-width="1.4" />
+  <line x1="74" y1="148" x2="190" y2="148" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="74" y1="158" x2="190" y2="158" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="74" y1="168" x2="190" y2="168" stroke="#5A5A55" stroke-width="0.9" />
+  <line x1="104" y1="175" x2="160" y2="175" stroke="#A3A39B" stroke-width="1.1" />
+
+  <!-- Wireless mouse (front-right) -->
+  <rect x="216" y="136" width="36" height="52" rx="18" stroke="#A3A39B" stroke-width="1.4" />
+  <line x1="216" y1="156" x2="252" y2="156" stroke="#5A5A55" stroke-width="0.9" />
+  <rect x="232" y="143" width="4" height="9" rx="2" stroke="#A3A39B" stroke-width="1.1" />
+</svg>

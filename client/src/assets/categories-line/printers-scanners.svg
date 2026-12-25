@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#0A0A0A" />
+  <!-- Top paper input tray -->
+  <polygon points="104,58 216,58 222,78 98,78" stroke="#A3A39B" stroke-width="1.4" stroke-linejoin="round" />
+  <line x1="112" y1="68" x2="208" y2="68" stroke="#5A5A55" stroke-width="0.9" />
+  <!-- Main printer/scanner body -->
+  <rect x="74" y="78" width="172" height="82" rx="5" stroke="#A3A39B" stroke-width="1.4" />
+  <!-- Scanner lid seam -->
+  <line x1="74" y1="92" x2="246" y2="92" stroke="#A3A39B" stroke-width="1.1" />
+  <!-- Control panel & buttons -->
+  <rect x="182" y="100" width="48" height="14" rx="2" stroke="#5A5A55" stroke-width="1" />
+  <circle cx="192" cy="107" r="2" stroke="#A3A39B" stroke-width="1" />
+  <circle cx="204" cy="107" r="2" stroke="#A3A39B" stroke-width="1" />
+  <!-- Output slot & cassette drawer -->
+  <rect x="94" y="122" width="132" height="18" rx="2" stroke="#A3A39B" stroke-width="1.2" />
+  <rect x="108" y="146" width="104" height="14" stroke="#5A5A55" stroke-width="1" />
+  <!-- Extended output tray -->
+  <polygon points="104,160 216,160 226,180 94,180" stroke="#A3A39B" stroke-width="1.4" stroke-linejoin="round" />
+</svg>

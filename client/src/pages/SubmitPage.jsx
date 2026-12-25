@@ -17,13 +17,15 @@ import {
   submitEWasteRequest,
 } from '../services/publicApi.js';
 import { CategoryImage } from '../components/CategoryImage.jsx';
+import { ConditionGlyph } from '../components/ConditionGlyph.jsx';
 import { DemoBadge } from '../components/Badges.jsx';
 import { CONDITION_OPTIONS, SOURCE_OPTIONS } from '../utils/statusMeta.js';
 
 const STEPS = [
-  { num: 1, title: 'ITEM DETAILS' },
-  { num: 2, title: 'HANDOVER' },
-  { num: 3, title: 'CONFIRM' },
+  { num: 1, title: 'CATEGORY' },
+  { num: 2, title: 'ITEM DETAILS' },
+  { num: 3, title: 'HANDOVER' },
+  { num: 4, title: 'CONFIRM' },
 ];
 
 const HAZARD_DOT = {
@@ -129,6 +131,11 @@ export function SubmitPage() {
   function validateStep1() {
     const errs = {};
     if (!form.itemTypeId) errs.itemTypeId = 'Please choose an item category.';
+    return errs;
+  }
+
+  function validateStep2() {
+    const errs = {};
     const qty = Number(form.quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 10000) {
       errs.quantity = 'Quantity must be a whole number between 1 and 10,000.';
@@ -136,7 +143,7 @@ export function SubmitPage() {
     return errs;
   }
 
-  function validateStep2() {
+  function validateStep3() {
     const errs = {};
     if (!form.submitterName.trim()) {
       errs.submitterName = 'Please enter your name or organization contact.';
@@ -156,7 +163,7 @@ export function SubmitPage() {
   }
 
   function validateAll() {
-    const errs = { ...validateStep1(), ...validateStep2() };
+    const errs = { ...validateStep1(), ...validateStep2(), ...validateStep3() };
     if (selectedItem?.hazardLevel === 'HIGH' && !form.hazardAcknowledged) {
       errs.hazardAcknowledged = 'Please acknowledge the high-hazard safety notice before submitting.';
     }
@@ -169,7 +176,7 @@ export function SubmitPage() {
       const errs = validateStep1();
       if (Object.keys(errs).length > 0) {
         setFieldErrors(errs);
-        setSubmitError('Please fix the highlighted item fields before continuing.');
+        setSubmitError('Please select a category before continuing.');
         return;
       }
       setFieldErrors({});
@@ -181,11 +188,23 @@ export function SubmitPage() {
       const errs = { ...validateStep1(), ...validateStep2() };
       if (Object.keys(errs).length > 0) {
         setFieldErrors(errs);
-        setSubmitError('Please fix the highlighted handover fields before continuing.');
+        setSubmitError('Please fix the highlighted item details before continuing.');
         return;
       }
       setFieldErrors({});
       setStep(3);
+      return;
+    }
+
+    if (targetStep === 4) {
+      const errs = { ...validateStep1(), ...validateStep2(), ...validateStep3() };
+      if (Object.keys(errs).length > 0) {
+        setFieldErrors(errs);
+        setSubmitError('Please fix the highlighted handover fields before continuing.');
+        return;
+      }
+      setFieldErrors({});
+      setStep(4);
     }
   }
 
@@ -391,8 +410,8 @@ export function SubmitPage() {
     <div className="bg-[#080808] text-[#F5F5EB]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid border-x border-[#1F1F1F] lg:grid-cols-12">
-          {/* LEFT PANEL: Editorial Heading + 3-Step Progress */}
-          <aside className="border-b border-[#1F1F1F] p-6 sm:p-10 lg:col-span-4 lg:border-b-0 lg:border-r">
+          {/* LEFT PANEL: Sticky Editorial Heading + 4-Step Progress */}
+          <aside className="border-b border-[#1F1F1F] p-6 sm:p-10 lg:sticky lg:top-16 lg:col-span-4 lg:self-start lg:border-b-0">
             <p className="font-mono text-xs tracking-[0.22em] text-[#888888] uppercase">
               INTAKE WORKFLOW
             </p>
@@ -445,7 +464,7 @@ export function SubmitPage() {
           </aside>
 
           {/* RIGHT PANEL: Multi-Step Interactive Form */}
-          <section className="p-6 sm:p-10 lg:col-span-8">
+          <section className="p-6 sm:p-10 lg:col-span-8 lg:border-l lg:border-[#1F1F1F]">
             {catalogLoading && (
               <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
                 Loading item categories&hellip;
@@ -491,8 +510,8 @@ export function SubmitPage() {
                               key={type.id}
                               className={`group relative flex cursor-pointer flex-col overflow-hidden transition-all ${
                                 selected
-                                  ? 'bg-[#161616] ring-1 ring-[#D4FF00]'
-                                  : 'bg-[#111111] ring-1 ring-[#222222] hover:ring-[#444444]'
+                                  ? 'bg-[#121212] ring-1 ring-[#D4FF00]'
+                                  : 'bg-[#0A0A0A] ring-1 ring-[#1F1F1F] hover:ring-[#3A3A3A]'
                               }`}
                             >
                               <input
@@ -504,7 +523,7 @@ export function SubmitPage() {
                                 className="sr-only"
                               />
                               <div className="relative">
-                                <CategoryImage slug={type.slug} name={type.name} />
+                                <CategoryImage slug={type.slug} name={type.name} variant="line" />
                                 {selected && (
                                   <span
                                     className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center bg-[#D4FF00] text-[#080808]"
@@ -551,20 +570,56 @@ export function SubmitPage() {
                       </div>
                     )}
 
-                    <fieldset>
-                      <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
-                        02 // CONDITION *
+                    <div className="flex justify-end pt-4">
+                      <button
+                        type="button"
+                        onClick={() => handleNextStep(2)}
+                        className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
+                      >
+                        <span>NEXT</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 2: CONDITION, QUANTITY, SOURCE, MODEL */}
+                {step === 2 && (
+                  <div className="space-y-8">
+                    {selectedItem && (
+                      <div className="flex items-center justify-between border-b border-[#1F1F1F] pb-4">
+                        <div>
+                          <p className="font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
+                            Selected Category
+                          </p>
+                          <p className="mt-1 font-sans text-base font-semibold text-[#F5F5EB]">
+                            {selectedItem.name}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="font-mono text-[11px] tracking-wider text-[#D4FF00] uppercase hover:underline"
+                        >
+                          Change
+                        </button>
+                      </div>
+                    )}
+
+                    <fieldset className="pt-1">
+                      <legend className="font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
+                        Condition
                       </legend>
-                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      <div className="mt-3 grid grid-cols-2 divide-y divide-[#1F1F1F] border-y border-[#1F1F1F] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                         {CONDITION_OPTIONS.map((opt) => {
                           const selected = form.condition === opt.value;
                           return (
                             <label
                               key={opt.value}
-                              className={`flex cursor-pointer items-center gap-2.5 px-3.5 py-3 font-mono text-xs uppercase transition-colors ${
+                              className={`group flex cursor-pointer flex-col items-center gap-2.5 px-3 py-5 text-center transition-colors ${
                                 selected
-                                  ? 'bg-[#161616] text-[#D4FF00] ring-1 ring-[#D4FF00]'
-                                  : 'bg-[#111111] text-[#888888] ring-1 ring-[#262626] hover:text-[#F5F5EB]'
+                                  ? 'bg-[#121212] text-[#D4FF00]'
+                                  : 'bg-transparent text-[#777777] hover:bg-[#0E0E0E] hover:text-[#F5F5EB]'
                               }`}
                             >
                               <input
@@ -575,26 +630,23 @@ export function SubmitPage() {
                                 onChange={(e) => updateField('condition', e.target.value)}
                                 className="sr-only"
                               />
-                              <span
-                                className={`h-2 w-2 rounded-full ${
-                                  selected ? 'bg-[#D4FF00]' : 'bg-[#444444]'
-                                }`}
-                                aria-hidden="true"
-                              />
-                              <span>{opt.label}</span>
+                              <ConditionGlyph value={opt.value} selected={selected} />
+                              <span className="font-mono text-[11px] tracking-wider uppercase">
+                                {opt.label}
+                              </span>
                             </label>
                           );
                         })}
                       </div>
                     </fieldset>
 
-                    <div className="grid gap-5 sm:grid-cols-3">
+                    <div className="grid gap-8 sm:grid-cols-3">
                       <div>
                         <label
                           htmlFor="quantity"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Quantity *
+                          Quantity
                         </label>
                         <input
                           id="quantity"
@@ -607,10 +659,10 @@ export function SubmitPage() {
                           onChange={(e) => updateField('quantity', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.quantity)}
                           aria-describedby={fieldErrors.quantity ? 'quantity-err' : undefined}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 font-mono text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.quantity && (
-                          <p id="quantity-err" className="mt-1 font-mono text-xs text-rose-400">
+                          <p id="quantity-err" className="mt-1.5 font-mono text-xs text-rose-400">
                             {fieldErrors.quantity}
                           </p>
                         )}
@@ -619,16 +671,16 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="sourceType"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Source *
+                          Source
                         </label>
                         <select
                           id="sourceType"
                           name="sourceType"
                           value={form.sourceType}
                           onChange={(e) => updateField('sourceType', e.target.value)}
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-[#080808] py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         >
                           {SOURCE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -641,7 +693,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="customLabel"
-                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
                           Model / Note (Optional)
                         </label>
@@ -653,15 +705,23 @@ export function SubmitPage() {
                           value={form.customLabel}
                           onChange={(e) => updateField('customLabel', e.target.value)}
                           placeholder="e.g., Dell Latitude 5420"
-                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] placeholder-[#666666] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border-b border-[#2A2A2A] bg-transparent py-2.5 text-sm text-[#F5F5EB] placeholder-[#555555] focus:border-[#D4FF00] focus:outline-none"
                         />
                       </div>
                     </div>
 
-                    <div className="flex justify-end border-t border-[#1F1F1F] pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
                       <button
                         type="button"
-                        onClick={() => handleNextStep(2)}
+                        onClick={() => setStep(1)}
+                        className="inline-flex items-center gap-2 border border-[#333333] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>BACK</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNextStep(3)}
                         className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
                       >
                         <span>CONTINUE TO HANDOVER</span>
@@ -671,8 +731,8 @@ export function SubmitPage() {
                   </div>
                 )}
 
-                {/* STEP 2: HANDOVER & CONTACT */}
-                {step === 2 && (
+                {/* STEP 3: HANDOVER & CONTACT */}
+                {step === 3 && (
                   <div className="space-y-6">
                     <fieldset>
                       <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
@@ -879,7 +939,7 @@ export function SubmitPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-6">
                       <button
                         type="button"
-                        onClick={() => setStep(1)}
+                        onClick={() => setStep(2)}
                         className="inline-flex items-center gap-2 border border-[#333333] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -887,7 +947,7 @@ export function SubmitPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleNextStep(3)}
+                        onClick={() => handleNextStep(4)}
                         className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
                       >
                         <span>REVIEW &amp; CONFIRM</span>
@@ -897,8 +957,8 @@ export function SubmitPage() {
                   </div>
                 )}
 
-                {/* STEP 3: REVIEW & CONFIRM */}
-                {step === 3 && (
+                {/* STEP 4: REVIEW & CONFIRM */}
+                {step === 4 && (
                   <div className="space-y-6">
                     <div className="bg-[#121212] p-6 ring-1 ring-[#262626]">
                       <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D4FF00] uppercase">
@@ -969,7 +1029,7 @@ export function SubmitPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-6">
                       <button
                         type="button"
-                        onClick={() => setStep(2)}
+                        onClick={() => setStep(3)}
                         className="inline-flex items-center gap-2 border border-[#333333] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
