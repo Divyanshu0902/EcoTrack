@@ -6,7 +6,6 @@
 
 **E-Waste Collection, Recycling stage Tracking & Evidence-Based Chain of Custody**
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=flat-square&logo=javascript&logoColor=080808)](#tech-stack)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=080808)](#tech-stack)
 [![Express](https://img.shields.io/badge/Express-5-080808?style=flat-square&logo=express&logoColor=F5F5EB)](#tech-stack)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square&logo=prisma&logoColor=white)](#tech-stack)
