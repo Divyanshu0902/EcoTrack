@@ -318,10 +318,11 @@ export function SubmitPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print inline-flex items-center gap-2 border border-[#333333] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
+              aria-label="Print confirmation"
+              title="Print"
+              className="no-print inline-flex items-center justify-center border border-[#333333] p-2.5 text-[#F5F5EB] transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
             >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Print</span>
+              <Printer className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
