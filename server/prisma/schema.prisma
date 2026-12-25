@@ -1,0 +1,236 @@
+// EcoTrack — Greenfield PostgreSQL Schema (Prisma 6 DSL, not TypeScript)
+//
+// Important Neon connection strings:
+//   - DATABASE_URL: Neon POOLED connection string (hostname includes "-pooler")
+//                   Used at runtime by Express + PrismaClient.
+//   - DIRECT_URL:   Neon DIRECT (unpooled) connection string
+//                   Used by Prisma CLI during `prisma migrate dev / deploy`.
+//
+// Note on DB CHECK constraint:
+//   Prisma schema does not natively declare SQL CHECK constraints.
+//   When creating the initial migration against Neon, append:
+//     ALTER TABLE "ewaste_requests"
+//       ADD CONSTRAINT "ewaste_requests_quantity_check" CHECK ("quantity" >= 1);
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+enum HazardLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ReviewStatus {
+  DRAFT_PLACEHOLDER
+  SOURCE_LINKED
+  HUMAN_REVIEWED
+}
+
+enum ItemCondition {
+  WORKING
+  REPAIRABLE
+  NON_WORKING
+  DAMAGED
+}
+
+enum SourceType {
+  INDIVIDUAL
+  ORGANIZATION
+  COMPANY
+}
+
+enum IntakeMethod {
+  DROP_OFF
+  PICKUP
+}
+
+enum RequestStatus {
+  SUBMITTED
+  SCHEDULED
+  COLLECTED
+  AT_FACILITY
+  RECYCLED
+  REUSED
+  CANCELLED
+  REJECTED
+}
+
+enum VerificationLevel {
+  SELF_REPORTED
+  OPERATOR_LOGGED
+  FACILITY_CONFIRMED
+  DEMO_SIMULATED
+}
+
+enum CancelRejectReason {
+  REQUESTER_CANCELLED
+  OUT_OF_SERVICE_AREA
+  NO_SHOW
+  UNACCEPTED_ITEM
+  UNSAFE_CONDITION
+  DUPLICATE_REQUEST
+  OTHER
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+}
+
+// -----------------------------------------------------------------------------
+// Models (6 approved models)
+// -----------------------------------------------------------------------------
+
+/// Structured e-waste category catalog with safety & provenance metadata.
+model ItemType {
+  id                  Int          @id @default(autoincrement())
+  slug                String       @unique @db.VarChar(60)
+  name                String       @db.VarChar(100)
+  shortDescription    String       @map("short_description") @db.VarChar(240)
+  hazardLevel         HazardLevel  @map("hazard_level")
+  requiresDataWipe    Boolean      @default(false) @map("requires_data_wipe")
+  prepInstructions    String       @map("prep_instructions") @db.Text
+  hazardWarning       String?      @map("hazard_warning") @db.Text
+
+  // Provenance fields — prevents unverified or fabricated safety claims.
+  sourceName          String       @map("source_name") @db.VarChar(200)
+  sourceUrl           String?      @map("source_url") @db.VarChar(500)
+  regionApplicability String       @map("region_applicability") @db.VarChar(120)
+  lastReviewedAt      DateTime?    @map("last_reviewed_at") @db.Timestamptz(3)
+  reviewStatus        ReviewStatus @default(DRAFT_PLACEHOLDER) @map("review_status")
+
+  isActive            Boolean      @default(true) @map("is_active")
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requests            EWasteRequest[]
+
+  @@map("item_types")
+}
+
+/// Drop-off collection hubs (clearly marked isDemo until real partners exist).
+model DropOffHub {
+  id            Int             @id @default(autoincrement())
+  slug          String          @unique @db.VarChar(60)
+  name          String          @db.VarChar(120)
+  cityArea      String          @map("city_area") @db.VarChar(120)
+  address       String          @db.VarChar(240)
+  openingHours  String          @map("opening_hours") @db.VarChar(120)
+  acceptedNotes String?         @map("accepted_notes") @db.Text
+  isDemo        Boolean         @default(true) @map("is_demo")
+  isActive      Boolean         @default(true) @map("is_active")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  requests      EWasteRequest[]
+
+  @@map("drop_off_hubs")
+}
+
+/// Core intake request (1 ItemType + quantity >= 1 per request in MVP).
+model EWasteRequest {
+  id                  Int                 @id @default(autoincrement()) // Internal PK only — never exposed publicly
+  referenceCode       String              @unique @map("reference_code") @db.VarChar(24) // Display/support only (NOT auth secret!)
+  trackingTokenHash   String              @unique @map("tracking_token_hash") @db.Char(64) // SHA-256 hex of 192-bit CSPRNG token
+
+  itemTypeId          Int                 @map("item_type_id")
+  itemType            ItemType            @relation(fields: [itemTypeId], references: [id])
+  customLabel         String?             @map("custom_label") @db.VarChar(120)
+  condition           ItemCondition
+  quantity            Int                 // Enforced >= 1 in Zod AND SQL CHECK constraint
+  sourceType          SourceType          @map("source_type")
+  intakeMethod        IntakeMethod        @map("intake_method")
+  hubId               Int?                @map("hub_id")
+  hub                 DropOffHub?         @relation(fields: [hubId], references: [id], onDelete: SetNull)
+  hazardAcknowledged  Boolean             @default(false) @map("hazard_acknowledged")
+
+  status              RequestStatus       @default(SUBMITTED)
+  verificationLevel   VerificationLevel   @default(SELF_REPORTED) @map("verification_level")
+  outcomeEvidenceRef  String?             @map("outcome_evidence_ref") @db.VarChar(160)
+  destinationFacility String?             @map("destination_facility") @db.VarChar(160)
+  closeReasonCode     CancelRejectReason? @map("close_reason_code")
+  publicCloseReason   String?             @map("public_close_reason") @db.VarChar(240)
+  actualWeightKg      Decimal?            @map("actual_weight_kg") @db.Decimal(8, 2)
+  scheduledWindow     String?             @map("scheduled_window") @db.VarChar(120)
+
+  // Private PII — restricted to authenticated admins, NEVER returned by /api/track/*
+  submitterName       String              @map("submitter_name") @db.VarChar(100)
+  submitterEmail      String?             @map("submitter_email") @db.VarChar(254)
+  contactPhone        String?             @map("contact_phone") @db.VarChar(30)
+  pickupArea          String?             @map("pickup_area") @db.VarChar(200)
+  submitterNotes      String?             @map("submitter_notes") @db.Text
+
+  isDemo              Boolean             @default(false) @map("is_demo")
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  custodyEvents       CustodyEvent[]
+
+  @@index([status])
+  @@index([intakeMethod])
+  @@index([itemTypeId])
+  @@index([createdAt])
+  @@map("ewaste_requests")
+}
+
+/// Append-only custody & status audit trail for every request.
+model CustodyEvent {
+  id                Int                 @id @default(autoincrement())
+  requestId         Int                 @map("request_id")
+  request           EWasteRequest       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fromStatus        RequestStatus?      @map("from_status")
+  toStatus          RequestStatus       @map("to_status")
+  verificationLevel VerificationLevel   @map("verification_level")
+  hubOrFacility     String?             @map("hub_or_facility") @db.VarChar(160) // Public-safe general label
+  evidenceRef       String?             @map("evidence_ref") @db.VarChar(160)    // Public-safe ref when facility-confirmed
+  reasonCode        CancelRejectReason? @map("reason_code")
+  publicNote        String?             @map("public_note") @db.VarChar(240)     // Sanitized public summary
+
+  // Private fields — admin-only
+  internalNote      String?             @map("internal_note") @db.Text
+  actorUserId       Int?                @map("actor_user_id")
+  actorUser         User?               @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([requestId, createdAt])
+  @@map("custody_events")
+}
+
+/// Staff accounts (no public citizen registration in MVP).
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique @db.VarChar(254)
+  name          String         @db.VarChar(100)
+  passwordHash  String         @map("password_hash") @db.VarChar(255)
+  role          UserRole       @default(ADMIN)
+  isActive      Boolean        @default(true) @map("is_active")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  custodyEvents CustodyEvent[]
+
+  @@map("users")
+}
+
+/// Matches connect-pg-simple table.sql (`sid`, `sess json`, `expire timestamp(6)`).
+/// Prisma Migrate is the sole owner of this table schema — configure connect-pg-simple
+/// with `{ tableName: 'user_sessions', createTableIfMissing: false }`.
+model UserSession {
+  sid    String   @id @db.VarChar(255)
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("user_sessions")
+}

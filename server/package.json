@@ -1,0 +1,42 @@
+{
+  "name": "ecotrack-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "EcoTrack Express REST API (JavaScript ES6+)",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:seed": "node prisma/seed.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit.test.js",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process'),p=require('path');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>{const f=p.join(d,e.name);return e.isDirectory()?walk(f):f.endsWith('.js')?[f]:[]});for(const f of ['server.js','prisma/seed.js',...walk('src')])cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('Syntax check passed.');\""
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "^3.0.2",
+    "connect-pg-simple": "^10.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  }
+}

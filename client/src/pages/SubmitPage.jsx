@@ -1,0 +1,966 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  Printer,
+  ShieldAlert,
+} from 'lucide-react';
+import {
+  fetchHubs,
+  fetchItemTypes,
+  fetchTrackingQrBlob,
+  submitEWasteRequest,
+} from '../services/publicApi.js';
+import { DemoBadge, HazardBadge } from '../components/Badges.jsx';
+import { CONDITION_OPTIONS, SOURCE_OPTIONS } from '../utils/statusMeta.js';
+
+const STEPS = [
+  { num: 1, title: 'ITEM DETAILS' },
+  { num: 2, title: 'HANDOVER' },
+  { num: 3, title: 'CONFIRM' },
+];
+
+export function SubmitPage() {
+  const [searchParams] = useSearchParams();
+  const initialItemId = searchParams.get('itemTypeId') || '';
+  const initialHubId = searchParams.get('hubId') || '';
+
+  const [step, setStep] = useState(1);
+  const [itemTypes, setItemTypes] = useState([]);
+  const [hubs, setHubs] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState('');
+
+  const [form, setForm] = useState({
+    itemTypeId: initialItemId,
+    customLabel: '',
+    condition: 'WORKING',
+    quantity: '1',
+    sourceType: 'INDIVIDUAL',
+    intakeMethod: 'DROP_OFF',
+    hubId: initialHubId,
+    hazardAcknowledged: false,
+    submitterName: '',
+    submitterEmail: '',
+    contactPhone: '',
+    pickupArea: '',
+    submitterNotes: '',
+  });
+
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const [created, setCreated] = useState(null);
+  const [qrObjectUrl, setQrObjectUrl] = useState('');
+  const [qrLoading, setQrLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchItemTypes(), fetchHubs()])
+      .then(([types, hubList]) => {
+        if (!active) return;
+        setItemTypes(types);
+        setHubs(hubList);
+        setForm((prev) => ({
+          ...prev,
+          itemTypeId: prev.itemTypeId || String(types[0]?.id || ''),
+          hubId: prev.hubId || String(hubList[0]?.id || ''),
+        }));
+      })
+      .catch((err) => {
+        if (active) setCatalogError(err.message);
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (qrObjectUrl) URL.revokeObjectURL(qrObjectUrl);
+    };
+  }, [qrObjectUrl]);
+
+  const selectedItem = useMemo(
+    () => itemTypes.find((t) => String(t.id) === String(form.itemTypeId)) || null,
+    [itemTypes, form.itemTypeId]
+  );
+
+  const selectedHub = useMemo(
+    () => hubs.find((h) => String(h.id) === String(form.hubId)) || null,
+    [hubs, form.hubId]
+  );
+
+  function updateField(name, value) {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name] || name === 'intakeMethod') {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        if (name === 'intakeMethod') {
+          delete next.hubId;
+          delete next.contactPhone;
+          delete next.pickupArea;
+          delete next.submitterEmail;
+        }
+        return next;
+      });
+    }
+  }
+
+  function validateStep1() {
+    const errs = {};
+    if (!form.itemTypeId) errs.itemTypeId = 'Please choose an item category.';
+    const qty = Number(form.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10000) {
+      errs.quantity = 'Quantity must be a whole number between 1 and 10,000.';
+    }
+    return errs;
+  }
+
+  function validateStep2() {
+    const errs = {};
+    if (!form.submitterName.trim()) {
+      errs.submitterName = 'Please enter your name or organization contact.';
+    }
+    if (form.intakeMethod === 'DROP_OFF' && !form.hubId) {
+      errs.hubId = 'Please select a drop-off hub.';
+    }
+    if (form.intakeMethod === 'PICKUP') {
+      if (!form.submitterEmail.trim() && !form.contactPhone.trim()) {
+        errs.contactPhone = 'Pickup requests require either an email address or a contact phone.';
+      }
+      if (!form.pickupArea.trim()) {
+        errs.pickupArea = 'Pickup requests require a general locality or pickup area.';
+      }
+    }
+    return errs;
+  }
+
+  function validateAll() {
+    const errs = { ...validateStep1(), ...validateStep2() };
+    if (selectedItem?.hazardLevel === 'HIGH' && !form.hazardAcknowledged) {
+      errs.hazardAcknowledged = 'Please acknowledge the high-hazard safety notice before submitting.';
+    }
+    return errs;
+  }
+
+  function handleNextStep(targetStep) {
+    setSubmitError('');
+    if (targetStep === 2) {
+      const errs = validateStep1();
+      if (Object.keys(errs).length > 0) {
+        setFieldErrors(errs);
+        setSubmitError('Please fix the highlighted item fields before continuing.');
+        return;
+      }
+      setFieldErrors({});
+      setStep(2);
+      return;
+    }
+
+    if (targetStep === 3) {
+      const errs = { ...validateStep1(), ...validateStep2() };
+      if (Object.keys(errs).length > 0) {
+        setFieldErrors(errs);
+        setSubmitError('Please fix the highlighted handover fields before continuing.');
+        return;
+      }
+      setFieldErrors({});
+      setStep(3);
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setSubmitError('');
+
+    const clientErrs = validateAll();
+    if (Object.keys(clientErrs).length > 0) {
+      setFieldErrors(clientErrs);
+      setSubmitError('Please fix the highlighted fields below.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        itemTypeId: Number(form.itemTypeId),
+        customLabel: form.customLabel.trim() || undefined,
+        condition: form.condition,
+        quantity: Number(form.quantity),
+        sourceType: form.sourceType,
+        intakeMethod: form.intakeMethod,
+        hubId: form.intakeMethod === 'DROP_OFF' ? Number(form.hubId) : null,
+        hazardAcknowledged: Boolean(form.hazardAcknowledged),
+        submitterName: form.submitterName.trim(),
+        submitterEmail: form.submitterEmail.trim() || undefined,
+        contactPhone: form.contactPhone.trim() || undefined,
+        pickupArea: form.intakeMethod === 'PICKUP' ? form.pickupArea.trim() : undefined,
+        submitterNotes: form.submitterNotes.trim() || undefined,
+      };
+
+      const result = await submitEWasteRequest(payload);
+      setCreated(result);
+      setQrLoading(true);
+
+      try {
+        const blob = await fetchTrackingQrBlob(result.trackingToken);
+        setQrObjectUrl(URL.createObjectURL(blob));
+      } catch {
+        // Confirmation still succeeds even if QR image fails.
+      } finally {
+        setQrLoading(false);
+      }
+    } catch (err) {
+      if (Array.isArray(err.details)) {
+        const nextErrs = {};
+        for (const item of err.details) {
+          if (item.field) nextErrs[item.field] = item.message;
+        }
+        setFieldErrors(nextErrs);
+      }
+      setSubmitError(err.message || 'Could not submit request. Please check your entries.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleReset() {
+    if (qrObjectUrl) URL.revokeObjectURL(qrObjectUrl);
+    setQrObjectUrl('');
+    setCreated(null);
+    setStep(1);
+    setCopied(false);
+    setFieldErrors({});
+    setSubmitError('');
+    setForm((prev) => ({
+      ...prev,
+      customLabel: '',
+      quantity: '1',
+      hazardAcknowledged: false,
+      submitterNotes: '',
+    }));
+  }
+
+  async function handleCopyLink(url) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Fallback: user can copy manually from readonly input.
+    }
+  }
+
+  if (created) {
+    const trackingPath = created.trackingPath || `/track#${created.trackingToken}`;
+    const fullTrackingUrl = created.trackingUrl || `${window.location.origin}${trackingPath}`;
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <div className="border border-[#D4FF00] bg-[#1A1A1A] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2A2A] pb-5">
+            <div>
+              <p className="font-mono text-xs tracking-[0.2em] text-[#D4FF00] uppercase">
+                INTAKE CONFIRMED // CUSTODY RECORD CREATED
+              </p>
+              <h1 className="mt-2 font-display text-5xl tracking-wide text-[#F5F5EB] uppercase">
+                {created.referenceCode}
+              </h1>
+            </div>
+            {created.isDemo && <DemoBadge label="DEMO REQUEST" />}
+          </div>
+
+          <div className="mt-6 grid gap-8 md:grid-cols-12">
+            <div className="space-y-4 md:col-span-7">
+              <div className="border border-amber-500/60 bg-[#080808] p-4 text-xs leading-5 text-amber-200">
+                <strong className="font-mono uppercase text-[#D4FF00]">Save this private link:</strong>{' '}
+                For your privacy, EcoTrack stores only a cryptographic hash of your tracking token.
+                We cannot re-send this link later.
+              </div>
+
+              <div>
+                <label
+                  htmlFor="tracking-link-output"
+                  className="block font-mono text-[11px] font-semibold tracking-wider text-[#888888] uppercase"
+                >
+                  Private Tracking URL
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    id="tracking-link-output"
+                    type="text"
+                    readOnly
+                    value={fullTrackingUrl}
+                    className="w-full border border-[#444444] bg-[#080808] px-3 py-2 font-mono text-xs text-[#F5F5EB]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleCopyLink(fullTrackingUrl)}
+                    className="inline-flex shrink-0 items-center gap-1.5 bg-[#D4FF00] px-4 py-2 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copied ? 'Copied' : 'Copy Link'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="no-print flex flex-wrap gap-3 pt-2">
+                <Link
+                  to={trackingPath}
+                  className="inline-flex items-center gap-2 bg-[#D4FF00] px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
+                >
+                  <span>Open Tracking Page</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 border border-[#444444] bg-[#080808] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Print Label</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-2 border border-[#444444] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase hover:text-[#F5F5EB]"
+                >
+                  Submit Another Request
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center border border-[#2A2A2A] bg-[#080808] p-5 text-center md:col-span-5">
+              {qrLoading ? (
+                <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
+                  Generating QR label&hellip;
+                </p>
+              ) : qrObjectUrl ? (
+                <>
+                  <div className="bg-white p-2">
+                    <img
+                      src={qrObjectUrl}
+                      alt={`QR label for ${created.referenceCode}`}
+                      className="h-44 w-44"
+                    />
+                  </div>
+                  <p className="mt-3 font-mono text-xs font-bold text-[#F5F5EB]">
+                    {created.referenceCode}
+                  </p>
+                  <a
+                    href={qrObjectUrl}
+                    download={`ecotrack-${created.referenceCode}.png`}
+                    className="no-print mt-3 inline-flex items-center gap-1.5 border border-[#444444] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#D4FF00] uppercase hover:border-[#D4FF00]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Download QR PNG</span>
+                  </a>
+                </>
+              ) : (
+                <p className="font-mono text-xs text-[#888888]">
+                  QR label could not be previewed, but your tracking link is active.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#080808] text-[#F5F5EB]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid border-x border-[#2A2A2A] lg:grid-cols-12">
+          {/* LEFT PANEL: Condensed Heading + 3-Step Vertical Progress */}
+          <aside className="border-b border-[#2A2A2A] p-6 sm:p-10 lg:col-span-4 lg:border-b-0 lg:border-r">
+            <p className="font-mono text-xs tracking-[0.22em] text-[#888888] uppercase">
+              SUBMIT E-WASTE
+            </p>
+            <h1 className="mt-4 font-display text-6xl leading-[0.88] tracking-[0.02em] text-[#F5F5EB] uppercase">
+              SUBMIT
+              <br />
+              A REQUEST <span className="text-[#D4FF00]">/</span>
+            </h1>
+            <p className="mt-4 text-sm leading-6 text-[#888888]">
+              One item category per request. After submission, EcoTrack generates a private tracking
+              link and QR label.
+            </p>
+
+            {/* Vertical 3-Step Progress Indicator */}
+            <ol className="mt-10 space-y-5" aria-label="Submission steps">
+              {STEPS.map((s) => {
+                const isActive = step === s.num;
+                const isDone = step > s.num;
+                return (
+                  <li key={s.num}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (s.num < step) setStep(s.num);
+                        else if (s.num > step) handleNextStep(s.num);
+                      }}
+                      className="flex w-full items-center gap-4 text-left"
+                    >
+                      <span
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold ${
+                          isActive
+                            ? 'border-[#D4FF00] bg-[#D4FF00] text-[#080808]'
+                            : isDone
+                              ? 'border-[#D4FF00] bg-[#1A1A1A] text-[#D4FF00]'
+                              : 'border-[#444444] bg-[#080808] text-[#888888]'
+                        }`}
+                      >
+                        {isDone ? <Check className="h-4 w-4" aria-hidden="true" /> : s.num}
+                      </span>
+                      <span
+                        className={`font-mono text-xs tracking-[0.16em] uppercase ${
+                          isActive ? 'font-bold text-[#F5F5EB]' : 'text-[#888888]'
+                        }`}
+                      >
+                        {s.title}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </aside>
+
+          {/* RIGHT PANEL: Multi-Step Interactive Form */}
+          <section className="p-6 sm:p-10 lg:col-span-8">
+            {catalogLoading && (
+              <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
+                Loading item categories and hubs&hellip;
+              </p>
+            )}
+            {catalogError && (
+              <div
+                role="alert"
+                className="border border-rose-500/70 bg-[#1A1A1A] p-4 font-mono text-xs text-rose-300"
+              >
+                Could not load intake catalog: {catalogError}
+              </div>
+            )}
+
+            {!catalogLoading && !catalogError && (
+              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 border border-rose-500/70 bg-[#1A1A1A] p-4 font-mono text-xs text-rose-300"
+                  >
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                {/* STEP 1: ITEM DETAILS */}
+                {step === 1 && (
+                  <div className="space-y-6">
+                    <fieldset>
+                      <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
+                        01 // SELECT ITEM TYPE *
+                      </legend>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        {itemTypes.map((type) => {
+                          const selected = String(form.itemTypeId) === String(type.id);
+                          return (
+                            <label
+                              key={type.id}
+                              className={`flex cursor-pointer flex-col justify-between border p-4 transition-colors ${
+                                selected
+                                  ? 'border-[#D4FF00] bg-[#1A1A1A]'
+                                  : 'border-[#2A2A2A] bg-[#080808] hover:border-[#444444]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="itemTypeId"
+                                value={String(type.id)}
+                                checked={selected}
+                                onChange={(e) => updateField('itemTypeId', e.target.value)}
+                                className="sr-only"
+                              />
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-mono text-xs font-bold tracking-wide text-[#F5F5EB] uppercase">
+                                  {type.name}
+                                </span>
+                                <HazardBadge level={type.hazardLevel} />
+                              </div>
+                              <p className="mt-2 line-clamp-2 text-xs text-[#888888]">
+                                {type.shortDescription}
+                              </p>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {fieldErrors.itemTypeId && (
+                        <p className="mt-2 font-mono text-xs text-rose-400">
+                          {fieldErrors.itemTypeId}
+                        </p>
+                      )}
+                    </fieldset>
+
+                    {selectedItem && (
+                      <div className="border border-[#2A2A2A] bg-[#1A1A1A] p-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono font-bold uppercase text-[#D4FF00]">
+                            SAFETY &amp; PREPARATION // {selectedItem.name}
+                          </span>
+                          <HazardBadge level={selectedItem.hazardLevel} />
+                        </div>
+                        {selectedItem.safetyWarning && (
+                          <p className="mt-2 text-rose-300">{selectedItem.safetyWarning}</p>
+                        )}
+                      </div>
+                    )}
+
+                    <fieldset>
+                      <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
+                        02 // ITEM CONDITION *
+                      </legend>
+                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        {CONDITION_OPTIONS.map((opt) => {
+                          const selected = form.condition === opt.value;
+                          return (
+                            <label
+                              key={opt.value}
+                              className={`flex cursor-pointer items-center gap-2 border px-3 py-2.5 font-mono text-xs uppercase transition-colors ${
+                                selected
+                                  ? 'border-[#D4FF00] bg-[#1A1A1A] text-[#D4FF00]'
+                                  : 'border-[#2A2A2A] bg-[#080808] text-[#888888] hover:border-[#444444] hover:text-[#F5F5EB]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="condition"
+                                value={opt.value}
+                                checked={selected}
+                                onChange={(e) => updateField('condition', e.target.value)}
+                                className="sr-only"
+                              />
+                              <span
+                                className={`h-2.5 w-2.5 rounded-full border ${
+                                  selected ? 'border-[#D4FF00] bg-[#D4FF00]' : 'border-[#444444]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span>{opt.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="quantity"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Quantity *
+                        </label>
+                        <input
+                          id="quantity"
+                          name="quantity"
+                          type="number"
+                          min={1}
+                          max={10000}
+                          required
+                          value={form.quantity}
+                          onChange={(e) => updateField('quantity', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.quantity)}
+                          aria-describedby={fieldErrors.quantity ? 'quantity-err' : undefined}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                        {fieldErrors.quantity && (
+                          <p id="quantity-err" className="mt-1 font-mono text-xs text-rose-400">
+                            {fieldErrors.quantity}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="sourceType"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Source *
+                        </label>
+                        <select
+                          id="sourceType"
+                          name="sourceType"
+                          value={form.sourceType}
+                          onChange={(e) => updateField('sourceType', e.target.value)}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        >
+                          {SOURCE_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="customLabel"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Model / Note (Optional)
+                        </label>
+                        <input
+                          id="customLabel"
+                          name="customLabel"
+                          type="text"
+                          maxLength={120}
+                          value={form.customLabel}
+                          onChange={(e) => updateField('customLabel', e.target.value)}
+                          placeholder="e.g., Dell Latitude 5420"
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] placeholder-[#888888] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end border-t border-[#2A2A2A] pt-5">
+                      <button
+                        type="button"
+                        onClick={() => handleNextStep(2)}
+                        className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
+                      >
+                        <span>CONTINUE TO HANDOVER</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 2: HANDOVER & CONTACT */}
+                {step === 2 && (
+                  <div className="space-y-6">
+                    <fieldset>
+                      <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
+                        03 // INTAKE METHOD *
+                      </legend>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        {[
+                          {
+                            value: 'DROP_OFF',
+                            title: 'Drop-Off at Collection Hub',
+                            desc: 'Bring item to a selected hub (DEMO hubs available).',
+                          },
+                          {
+                            value: 'PICKUP',
+                            title: 'Request Pickup Coordination',
+                            desc: 'Requires general locality and phone or email.',
+                          },
+                        ].map((opt) => (
+                          <label
+                            key={opt.value}
+                            className={`cursor-pointer border p-4 transition-colors ${
+                              form.intakeMethod === opt.value
+                                ? 'border-[#D4FF00] bg-[#1A1A1A]'
+                                : 'border-[#2A2A2A] bg-[#080808] hover:border-[#444444]'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="intakeMethod"
+                              value={opt.value}
+                              checked={form.intakeMethod === opt.value}
+                              onChange={(e) => updateField('intakeMethod', e.target.value)}
+                              className="sr-only"
+                            />
+                            <span className="block font-mono text-xs font-bold tracking-wider text-[#F5F5EB] uppercase">
+                              {opt.title}
+                            </span>
+                            <span className="mt-1 block text-xs text-[#888888]">{opt.desc}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    {form.intakeMethod === 'DROP_OFF' ? (
+                      <div>
+                        <label
+                          htmlFor="hubId"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Select Drop-Off Hub (DEMO) *
+                        </label>
+                        <select
+                          id="hubId"
+                          name="hubId"
+                          value={form.hubId}
+                          onChange={(e) => updateField('hubId', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.hubId)}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        >
+                          <option value="">Choose a hub...</option>
+                          {hubs.map((hub) => (
+                            <option key={hub.id} value={hub.id}>
+                              {hub.name} — {hub.cityArea}
+                            </option>
+                          ))}
+                        </select>
+                        {fieldErrors.hubId && (
+                          <p className="mt-1 font-mono text-xs text-rose-400">{fieldErrors.hubId}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div>
+                        <label
+                          htmlFor="pickupArea"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          General Locality / Pickup Area *
+                        </label>
+                        <input
+                          id="pickupArea"
+                          name="pickupArea"
+                          type="text"
+                          maxLength={160}
+                          value={form.pickupArea}
+                          onChange={(e) => updateField('pickupArea', e.target.value)}
+                          placeholder="Neighborhood or sector (avoid full street address)"
+                          aria-invalid={Boolean(fieldErrors.pickupArea)}
+                          aria-describedby={fieldErrors.pickupArea ? 'pickupArea-err' : undefined}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] placeholder-[#888888] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                        {fieldErrors.pickupArea && (
+                          <p id="pickupArea-err" className="mt-1 font-mono text-xs text-rose-400">
+                            {fieldErrors.pickupArea}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor="submitterName"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Your Name or Organization Contact *
+                        </label>
+                        <input
+                          id="submitterName"
+                          name="submitterName"
+                          type="text"
+                          autoComplete="name"
+                          required
+                          maxLength={120}
+                          value={form.submitterName}
+                          onChange={(e) => updateField('submitterName', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.submitterName)}
+                          aria-describedby={fieldErrors.submitterName ? 'name-err' : undefined}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                        {fieldErrors.submitterName && (
+                          <p id="name-err" className="mt-1 font-mono text-xs text-rose-400">
+                            {fieldErrors.submitterName}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="submitterEmail"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Email {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
+                        </label>
+                        <input
+                          id="submitterEmail"
+                          name="submitterEmail"
+                          type="email"
+                          autoComplete="email"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          value={form.submitterEmail}
+                          onChange={(e) => updateField('submitterEmail', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.submitterEmail)}
+                          aria-describedby={fieldErrors.submitterEmail ? 'email-err' : undefined}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                        {fieldErrors.submitterEmail && (
+                          <p id="email-err" className="mt-1 font-mono text-xs text-rose-400">
+                            {fieldErrors.submitterEmail}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contactPhone"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Phone {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
+                        </label>
+                        <input
+                          id="contactPhone"
+                          name="contactPhone"
+                          type="tel"
+                          autoComplete="tel"
+                          value={form.contactPhone}
+                          onChange={(e) => updateField('contactPhone', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.contactPhone)}
+                          aria-describedby={fieldErrors.contactPhone ? 'phone-err' : undefined}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                        {fieldErrors.contactPhone && (
+                          <p id="phone-err" className="mt-1 font-mono text-xs text-rose-400">
+                            {fieldErrors.contactPhone}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor="submitterNotes"
+                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                        >
+                          Notes for Staff (Optional, private)
+                        </label>
+                        <textarea
+                          id="submitterNotes"
+                          name="submitterNotes"
+                          rows={2}
+                          maxLength={500}
+                          value={form.submitterNotes}
+                          onChange={(e) => updateField('submitterNotes', e.target.value)}
+                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A2A] pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="inline-flex items-center gap-2 border border-[#444444] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>BACK</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNextStep(3)}
+                        className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
+                      >
+                        <span>REVIEW &amp; CONFIRM</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 3: REVIEW & CONFIRM */}
+                {step === 3 && (
+                  <div className="space-y-6">
+                    <div className="border border-[#2A2A2A] bg-[#1A1A1A] p-5">
+                      <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D4FF00] uppercase">
+                        04 // REVIEW INTAKE SUMMARY
+                      </p>
+                      <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-2">
+                        <div>
+                          <dt className="font-mono text-[#888888] uppercase">Item Category</dt>
+                          <dd className="mt-1 font-semibold text-[#F5F5EB]">
+                            {selectedItem?.name || '—'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-mono text-[#888888] uppercase">Quantity &amp; Condition</dt>
+                          <dd className="mt-1 text-[#F5F5EB]">
+                            {form.quantity} × ({form.condition})
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-mono text-[#888888] uppercase">Intake Method</dt>
+                          <dd className="mt-1 text-[#F5F5EB]">
+                            {form.intakeMethod === 'DROP_OFF'
+                              ? `Drop-Off (${selectedHub?.name || 'Selected hub'})`
+                              : `Pickup (${form.pickupArea})`}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-mono text-[#888888] uppercase">Contact (Private)</dt>
+                          <dd className="mt-1 text-[#F5F5EB]">
+                            {form.submitterName}
+                            {form.contactPhone ? ` · ${form.contactPhone}` : ''}
+                            {form.submitterEmail ? ` · ${form.submitterEmail}` : ''}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+
+                    {selectedItem?.hazardLevel === 'HIGH' && (
+                      <div className="border border-rose-500/70 bg-[#1A1A1A] p-4 text-xs">
+                        <div className="flex items-start gap-2.5 text-rose-300">
+                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+                          <span>
+                            <strong>High-Hazard Item:</strong> {selectedItem.safetyWarning}
+                          </span>
+                        </div>
+                        <label className="mt-3 flex cursor-pointer items-start gap-2.5 border-t border-[#2A2A2A] pt-3 text-[#F5F5EB]">
+                          <input
+                            type="checkbox"
+                            checked={form.hazardAcknowledged}
+                            onChange={(e) => updateField('hazardAcknowledged', e.target.checked)}
+                            aria-invalid={Boolean(fieldErrors.hazardAcknowledged)}
+                            className="mt-0.5 h-4 w-4 accent-[#D4FF00]"
+                          />
+                          <span>
+                            I confirm I have read the safety warning and will handle/package this
+                            item safely before handoff. *
+                          </span>
+                        </label>
+                        {fieldErrors.hazardAcknowledged && (
+                          <p className="mt-1.5 font-mono text-xs text-rose-400">
+                            {fieldErrors.hazardAcknowledged}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A2A] pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setStep(2)}
+                        className="inline-flex items-center gap-2 border border-[#444444] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>BACK</span>
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="inline-flex items-center gap-2 bg-[#D4FF00] px-6 py-3 font-mono text-xs font-bold tracking-[0.16em] text-[#080808] uppercase transition-colors hover:bg-[#B8DF00] disabled:opacity-60"
+                      >
+                        <span>{submitting ? 'SUBMITTING…' : 'SUBMIT REQUEST'}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </form>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
