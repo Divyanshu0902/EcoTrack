@@ -10,7 +10,6 @@
 [![Express](https://img.shields.io/badge/Express-5-080808?style=flat-square&logo=express&logoColor=F5F5EB)](#tech-stack)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square&logo=prisma&logoColor=white)](#tech-stack)
 [![PostgreSQL](https://img.shields.io/badge/Neon-PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=080808)](#tech-stack)
-[![Vitest](https://img.shields.io/badge/Tests-16%2F16%20Passing-D4FF00?style=flat-square&logo=vitest&logoColor=080808)](#quick-start)
 
 </div>
 

@@ -1,6 +1,7 @@
 # ==============================================================================
-# Documentation (keep all docs local except root README.md)
+# Documentation & Local Agent Instructions (keep local & out of GitHub)
 # ==============================================================================
+AGENTS.md
 docs/
 /docs/migration_docs/
 *.md
@@ -50,3 +51,5 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 .neon
+
+DEPLOYMENT-SECRETS.txt
