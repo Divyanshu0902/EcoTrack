@@ -963,147 +963,176 @@ export function SubmitPage() {
 
                 {/* STEP 4: REVIEW & CONFIRM */}
                 {step === 4 && (
-                  <div className="space-y-10">
-                    {/* Clean Visual Header */}
-                    <div className="grid items-center gap-6 sm:grid-cols-12">
-                      {selectedItem && (
-                        <div className="sm:col-span-4">
-                          <CategoryImage
-                            slug={selectedItem.slug}
-                            name={selectedItem.name}
-                            variant="line"
-                          />
-                        </div>
-                      )}
+                  <div className="mx-auto max-w-2xl space-y-6">
+                    <p className="font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
+                      Review
+                    </p>
 
-                      <div className="space-y-5 sm:col-span-8">
+                    <div className="space-y-8 border border-[#242424] bg-[#0D0D0D] p-6 sm:p-8">
+                      {/* Visual Header */}
+                      <div className="grid items-center gap-6 sm:grid-cols-12">
+                        {selectedItem && (
+                          <div className="sm:col-span-5">
+                            <CategoryImage
+                              slug={selectedItem.slug}
+                              name={selectedItem.name}
+                              variant="line"
+                            />
+                          </div>
+                        )}
+
+                        <div className="space-y-4 sm:col-span-7">
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <h2 className="font-display text-4xl leading-none tracking-wide text-[#F5F5EB] uppercase">
+                                {selectedItem?.name || '—'}
+                              </h2>
+                              {form.customLabel.trim() && (
+                                <p className="mt-1.5 font-mono text-xs text-[#888888]">
+                                  {form.customLabel.trim()}
+                                </p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setStep(1)}
+                              className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                            >
+                              Edit
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-3 pt-1">
+                            <ConditionGlyph value={form.condition} selected />
+                            <div>
+                              <p className="font-mono text-[10px] text-[#777777] uppercase">
+                                Condition
+                              </p>
+                              <p className="font-mono text-sm text-[#F5F5EB]">
+                                {CONDITION_OPTIONS.find((c) => c.value === form.condition)?.label ||
+                                  form.condition}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 2-Column Details Grid */}
+                      <dl className="grid gap-x-8 gap-y-6 border-t border-[#1F1F1F] pt-6 sm:grid-cols-2">
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <h2 className="font-display text-4xl tracking-wide text-[#F5F5EB] uppercase">
-                              {selectedItem?.name || '—'}
-                            </h2>
-                            {form.customLabel.trim() && (
-                              <p className="mt-1 font-mono text-xs text-[#888888]">
-                                {form.customLabel.trim()}
-                              </p>
-                            )}
+                            <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                              Quantity
+                            </dt>
+                            <dd className="mt-1.5 text-sm text-[#F5F5EB]">
+                              {form.quantity} unit{Number(form.quantity) === 1 ? '' : 's'}
+                            </dd>
                           </div>
                           <button
                             type="button"
-                            onClick={() => setStep(1)}
+                            onClick={() => setStep(2)}
                             className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
                           >
                             Edit
                           </button>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-8">
-                          <div className="flex items-center gap-2.5">
-                            <ConditionGlyph value={form.condition} selected />
-                            <div>
-                              <p className="font-mono text-[10px] text-[#777777] uppercase">
-                                Condition
-                              </p>
-                              <p className="font-mono text-xs text-[#F5F5EB]">
-                                {CONDITION_OPTIONS.find((c) => c.value === form.condition)?.label ||
-                                  form.condition}
-                              </p>
-                            </div>
-                          </div>
-
+                        <div className="flex items-start justify-between gap-4">
                           <div>
-                            <p className="font-mono text-[10px] text-[#777777] uppercase">Quantity</p>
-                            <p className="font-mono text-xs text-[#F5F5EB]">
-                              {form.quantity} unit{Number(form.quantity) === 1 ? '' : 's'}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="font-mono text-[10px] text-[#777777] uppercase">Source</p>
-                            <p className="font-mono text-xs text-[#F5F5EB]">
+                            <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                              Source
+                            </dt>
+                            <dd className="mt-1.5 text-sm text-[#F5F5EB]">
                               {SOURCE_OPTIONS.find((s) => s.value === form.sourceType)?.label ||
                                 form.sourceType}
-                            </p>
+                            </dd>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setStep(2)}
+                            className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                          >
+                            Edit
+                          </button>
                         </div>
-                      </div>
+
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                              Handover
+                            </dt>
+                            <dd className="mt-1.5 text-sm text-[#F5F5EB]">
+                              {form.intakeMethod === 'DROP_OFF'
+                                ? `Drop-Off · ${selectedHub?.name || 'Selected hub'}`
+                                : `Pickup · ${form.pickupArea}`}
+                            </dd>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setStep(3)}
+                            className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                          >
+                            Edit
+                          </button>
+                        </div>
+
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
+                              Contact (Private)
+                            </dt>
+                            <dd className="mt-1.5 text-sm text-[#F5F5EB]">
+                              {form.submitterName}
+                              {form.contactPhone ? ` · ${form.contactPhone}` : ''}
+                              {form.submitterEmail ? ` · ${form.submitterEmail}` : ''}
+                            </dd>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setStep(3)}
+                            className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                      </dl>
+
+                      {selectedItem?.hazardLevel === 'HIGH' && (
+                        <div className="space-y-3 border-t border-[#1F1F1F] pt-6 text-xs">
+                          <p className="flex items-start gap-2.5 leading-5 text-[#A3A39B]">
+                            <ShieldAlert
+                              className="mt-0.5 h-4 w-4 shrink-0 text-rose-400"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {selectedItem.hazardWarning ||
+                                selectedItem.safetyWarning ||
+                                'Handle intact and avoid damaging glass or battery cells prior to handoff.'}
+                            </span>
+                          </p>
+                          <label className="flex cursor-pointer items-center gap-2.5 text-[#F5F5EB]">
+                            <input
+                              type="checkbox"
+                              checked={form.hazardAcknowledged}
+                              onChange={(e) => updateField('hazardAcknowledged', e.target.checked)}
+                              aria-invalid={Boolean(fieldErrors.hazardAcknowledged)}
+                              className="h-4 w-4 accent-[#D4FF00]"
+                            />
+                            <span>
+                              I have read the safety notice and will package this item safely before
+                              handoff.
+                            </span>
+                          </label>
+                          {fieldErrors.hazardAcknowledged && (
+                            <p className="font-mono text-xs text-rose-400">
+                              {fieldErrors.hazardAcknowledged}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
 
-                    {/* Clean Borderless Handover & Contact */}
-                    <dl className="grid gap-8 sm:grid-cols-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
-                            Handover
-                          </dt>
-                          <dd className="mt-1.5 text-sm text-[#F5F5EB]">
-                            {form.intakeMethod === 'DROP_OFF'
-                              ? `Drop-Off · ${selectedHub?.name || 'Selected hub'}`
-                              : `Pickup · ${form.pickupArea}`}
-                          </dd>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setStep(3)}
-                          className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
-                        >
-                          Edit
-                        </button>
-                      </div>
-
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <dt className="font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
-                            Contact (Private)
-                          </dt>
-                          <dd className="mt-1.5 text-sm text-[#F5F5EB]">
-                            {form.submitterName}
-                            {form.contactPhone ? ` · ${form.contactPhone}` : ''}
-                            {form.submitterEmail ? ` · ${form.submitterEmail}` : ''}
-                          </dd>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setStep(3)}
-                          className="font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </dl>
-
-                    {selectedItem?.hazardLevel === 'HIGH' && (
-                      <div className="space-y-3 pt-2 text-xs">
-                        <p className="flex items-start gap-2.5 leading-5 text-[#A3A39B]">
-                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
-                          <span>
-                            {selectedItem.hazardWarning ||
-                              selectedItem.safetyWarning ||
-                              'Handle intact and avoid damaging glass or battery cells prior to handoff.'}
-                          </span>
-                        </p>
-                        <label className="flex cursor-pointer items-center gap-2.5 text-[#F5F5EB]">
-                          <input
-                            type="checkbox"
-                            checked={form.hazardAcknowledged}
-                            onChange={(e) => updateField('hazardAcknowledged', e.target.checked)}
-                            aria-invalid={Boolean(fieldErrors.hazardAcknowledged)}
-                            className="h-4 w-4 accent-[#D4FF00]"
-                          />
-                          <span>
-                            I have read the safety notice and will package this item safely before
-                            handoff.
-                          </span>
-                        </label>
-                        {fieldErrors.hazardAcknowledged && (
-                          <p className="font-mono text-xs text-rose-400">
-                            {fieldErrors.hazardAcknowledged}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                       <button
                         type="button"
                         onClick={() => setStep(3)}
