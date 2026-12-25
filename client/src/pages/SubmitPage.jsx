@@ -305,39 +305,42 @@ export function SubmitPage() {
 
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <div className="grid border border-[#242424] bg-[#0D0D0D] md:grid-cols-12">
-          {/* LEFT ZONE: Confirmation Details, Private Link & Actions */}
-          <div className="flex flex-col justify-between space-y-8 p-6 sm:p-10 md:col-span-7">
-            <div className="space-y-8">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-[#D4FF00] uppercase">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                    <span>Intake Confirmed</span>
-                  </p>
-                  <div className="flex items-center gap-2.5">
-                    {created.isDemo && <DemoBadge label="DEMO" />}
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="no-print inline-flex items-center gap-1.5 border border-[#333333] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
-                    >
-                      <Printer className="h-3 w-3" aria-hidden="true" />
-                      <span>Print</span>
-                    </button>
-                  </div>
+        <div className="border border-[#242424] bg-[#0D0D0D]">
+          {/* TOP BAR: Confirmation Status & Print */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F1F1F] px-6 py-4 sm:px-10">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-[#D4FF00] uppercase sm:text-sm">
+                <CheckCircle2 className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Intake Confirmed</span>
+              </p>
+              {created.isDemo && <DemoBadge label="DEMO" />}
+            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="no-print inline-flex items-center gap-2 border border-[#333333] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Print</span>
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-12">
+            {/* LEFT ZONE: Reference, Private Link & Actions */}
+            <div className="flex flex-col justify-between space-y-8 p-6 sm:p-10 md:col-span-7">
+              <div className="space-y-8">
+                <div>
+                  <h1 className="font-display text-5xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-6xl">
+                    {created.referenceCode}
+                  </h1>
+                  {selectedItem && (
+                    <p className="mt-2 font-mono text-xs text-[#888888]">
+                      {selectedItem.name} · {form.quantity} unit
+                      {Number(form.quantity) === 1 ? '' : 's'} ·{' '}
+                      {form.intakeMethod === 'DROP_OFF' ? 'Drop-Off' : 'Pickup'}
+                    </p>
+                  )}
                 </div>
-                <h1 className="mt-3 font-display text-5xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-6xl">
-                  {created.referenceCode}
-                </h1>
-                {selectedItem && (
-                  <p className="mt-2 font-mono text-xs text-[#888888]">
-                    {selectedItem.name} · {form.quantity} unit
-                    {Number(form.quantity) === 1 ? '' : 's'} ·{' '}
-                    {form.intakeMethod === 'DROP_OFF' ? 'Drop-Off' : 'Pickup'}
-                  </p>
-                )}
-              </div>
 
               <div className="space-y-5 border-t border-[#1F1F1F] pt-6">
                 <p className="flex items-start gap-2.5 text-xs leading-5 text-[#888888]">
@@ -416,13 +419,10 @@ export function SubmitPage() {
                     className="h-44 w-44 grayscale contrast-200"
                   />
                 </div>
-                <p className="mt-4 font-mono text-xs font-bold tracking-wider text-[#F5F5EB]">
-                  {created.referenceCode}
-                </p>
                 <a
                   href={qrObjectUrl}
                   download={`ecotrack-${created.referenceCode}.png`}
-                  className="no-print mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                  className="no-print mt-6 inline-flex items-center gap-2 border border-[#333333] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Download QR PNG</span>
@@ -433,6 +433,7 @@ export function SubmitPage() {
                 QR preview unavailable — your tracking link is active.
               </p>
             )}
+          </div>
           </div>
         </div>
       </div>
