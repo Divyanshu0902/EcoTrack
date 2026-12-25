@@ -4,11 +4,18 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   Copy,
   Download,
+  FileText,
+  Mail,
+  MapPin,
+  Phone,
   Printer,
   ShieldAlert,
+  Truck,
+  User,
 } from 'lucide-react';
 import {
   fetchHubs,
@@ -744,18 +751,21 @@ export function SubmitPage() {
                             value: 'DROP_OFF',
                             title: 'Drop-Off',
                             desc: hubs.length > 0 ? 'Hand off at a listed hub' : 'No hubs listed yet',
+                            Icon: Building2,
                           },
                           {
                             value: 'PICKUP',
                             title: 'Pickup',
                             desc: 'Coordinate collection',
+                            Icon: Truck,
                           },
                         ].map((opt) => {
                           const selected = form.intakeMethod === opt.value;
+                          const Icon = opt.Icon;
                           return (
                             <label
                               key={opt.value}
-                              className={`cursor-pointer px-4 py-4 transition-colors ${
+                              className={`flex cursor-pointer items-start gap-3 px-4 py-4 transition-colors ${
                                 selected
                                   ? 'bg-[#121212] text-[#D4FF00]'
                                   : 'bg-transparent text-[#888888] hover:bg-[#0E0E0E] hover:text-[#F5F5EB]'
@@ -769,10 +779,13 @@ export function SubmitPage() {
                                 onChange={(e) => updateField('intakeMethod', e.target.value)}
                                 className="sr-only"
                               />
-                              <span className="block font-mono text-xs font-semibold tracking-wider uppercase">
-                                {opt.title}
-                              </span>
-                              <span className="mt-1 block text-xs text-[#777777]">{opt.desc}</span>
+                              <Icon className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                              <div>
+                                <span className="block font-mono text-xs font-semibold tracking-wider uppercase">
+                                  {opt.title}
+                                </span>
+                                <span className="mt-1 block text-xs text-[#777777]">{opt.desc}</span>
+                              </div>
                             </label>
                           );
                         })}
@@ -783,9 +796,10 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="hubId"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Drop-Off Hub
+                          <MapPin className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Drop-Off Hub</span>
                         </label>
                         <select
                           id="hubId"
@@ -812,9 +826,10 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="pickupArea"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Pickup Area
+                          <MapPin className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Pickup Area</span>
                         </label>
                         <input
                           id="pickupArea"
@@ -840,9 +855,10 @@ export function SubmitPage() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterName"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Contact Name
+                          <User className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Contact Name</span>
                         </label>
                         <input
                           id="submitterName"
@@ -868,9 +884,10 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="submitterEmail"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Email {form.intakeMethod === 'PICKUP' ? '(or Phone)' : '(Optional)'}
+                          <Mail className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Email {form.intakeMethod === 'PICKUP' ? '(or Phone)' : '(Optional)'}</span>
                         </label>
                         <input
                           id="submitterEmail"
@@ -897,9 +914,10 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="contactPhone"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Phone {form.intakeMethod === 'PICKUP' ? '(or Email)' : '(Optional)'}
+                          <Phone className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Phone {form.intakeMethod === 'PICKUP' ? '(or Email)' : '(Optional)'}</span>
                         </label>
                         <input
                           id="contactPhone"
@@ -923,9 +941,10 @@ export function SubmitPage() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterNotes"
-                          className="block font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
+                          className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase"
                         >
-                          Notes (Optional)
+                          <FileText className="h-3.5 w-3.5 text-[#777777]" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Notes (Optional)</span>
                         </label>
                         <textarea
                           id="submitterNotes"
