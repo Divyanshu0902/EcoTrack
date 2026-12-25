@@ -6,9 +6,11 @@ import {
   ArrowRight,
   Building2,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   FileText,
+  Lock,
   Mail,
   MapPin,
   Phone,
@@ -303,110 +305,132 @@ export function SubmitPage() {
 
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <div className="border border-[#D4FF00]/60 bg-[#141414] p-6 sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] pb-6">
-            <div>
-              <p className="font-mono text-xs tracking-[0.2em] text-[#D4FF00] uppercase">
-                INTAKE CONFIRMED
-              </p>
-              <h1 className="mt-2 font-display text-5xl tracking-wide text-[#F5F5EB] uppercase">
-                {created.referenceCode}
-              </h1>
-            </div>
-            {created.isDemo && <DemoBadge label="DEMO REQUEST" />}
-          </div>
-
-          <div className="mt-8 grid gap-8 md:grid-cols-12">
-            <div className="space-y-5 md:col-span-7">
-              <p className="border-l-2 border-amber-400/70 pl-4 text-xs leading-5 text-[#F5F5EB]/85">
-                <strong className="font-mono uppercase text-[#D4FF00]">Save your private link:</strong>{' '}
-                EcoTrack stores only a SHA-256 hash of your token and cannot recover this link later.
-              </p>
-
+        <div className="grid border border-[#242424] bg-[#0D0D0D] md:grid-cols-12">
+          {/* LEFT ZONE: Confirmation Details, Private Link & Actions */}
+          <div className="flex flex-col justify-between space-y-8 p-6 sm:p-10 md:col-span-7">
+            <div className="space-y-8">
               <div>
-                <label
-                  htmlFor="tracking-link-output"
-                  className="block font-mono text-[11px] tracking-wider text-[#888888] uppercase"
-                >
-                  Private Tracking URL
-                </label>
-                <div className="mt-2 flex gap-2">
-                  <input
-                    id="tracking-link-output"
-                    type="text"
-                    readOnly
-                    value={fullTrackingUrl}
-                    className="w-full border border-[#333333] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleCopyLink(fullTrackingUrl)}
-                    className="inline-flex shrink-0 items-center gap-1.5 bg-[#D4FF00] px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-[#D4FF00] uppercase">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                    <span>Intake Confirmed</span>
+                  </p>
+                  {created.isDemo && <DemoBadge label="DEMO" />}
+                </div>
+                <h1 className="mt-3 font-display text-5xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-6xl">
+                  {created.referenceCode}
+                </h1>
+                {selectedItem && (
+                  <p className="mt-2 font-mono text-xs text-[#888888]">
+                    {selectedItem.name} · {form.quantity} unit
+                    {Number(form.quantity) === 1 ? '' : 's'} ·{' '}
+                    {form.intakeMethod === 'DROP_OFF' ? 'Drop-Off' : 'Pickup'}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-5 border-t border-[#1F1F1F] pt-6">
+                <p className="flex items-start gap-2.5 text-xs leading-5 text-[#888888]">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5F5EB]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>
+                    <span className="text-[#F5F5EB]">Save this private link.</span> EcoTrack stores
+                    only a SHA-256 hash of your token and cannot recover it later.
+                  </span>
+                </p>
+
+                <div>
+                  <label
+                    htmlFor="tracking-link-output"
+                    className="block font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase"
                   >
-                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
+                    Private Tracking URL
+                  </label>
+                  <div className="mt-1.5 flex items-center gap-3">
+                    <input
+                      id="tracking-link-output"
+                      type="text"
+                      readOnly
+                      value={fullTrackingUrl}
+                      className="min-w-0 flex-1 truncate border-b border-[#2A2A2A] bg-transparent py-2 font-mono text-[11px] text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(fullTrackingUrl)}
+                      className="inline-flex shrink-0 items-center gap-1.5 border border-[#333333] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
+                    >
+                      {copied ? (
+                        <Check className="h-3.5 w-3.5 text-[#D4FF00]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              <div className="no-print flex flex-wrap gap-3 pt-2">
-                <Link
-                  to={trackingPath}
-                  className="inline-flex items-center gap-2 bg-[#D4FF00] px-5 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
-                >
-                  <span>Open Tracker</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 border border-[#333333] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
-                >
-                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-2 px-3 py-2.5 font-mono text-xs tracking-wider text-[#888888] uppercase hover:text-[#F5F5EB]"
-                >
-                  New Request
-                </button>
-              </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center bg-[#080808] p-6 text-center md:col-span-5">
-              {qrLoading ? (
-                <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
-                  Generating QR label&hellip;
-                </p>
-              ) : qrObjectUrl ? (
-                <>
-                  <div className="bg-white p-2.5">
-                    <img
-                      src={qrObjectUrl}
-                      alt={`QR label for ${created.referenceCode}`}
-                      className="h-44 w-44"
-                    />
-                  </div>
-                  <p className="mt-3 font-mono text-xs font-bold text-[#F5F5EB]">
-                    {created.referenceCode}
-                  </p>
-                  <a
-                    href={qrObjectUrl}
-                    download={`ecotrack-${created.referenceCode}.png`}
-                    className="no-print mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#D4FF00] uppercase hover:underline"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Download QR PNG</span>
-                  </a>
-                </>
-              ) : (
-                <p className="font-mono text-xs text-[#888888]">
-                  QR preview unavailable — your tracking link above is active.
-                </p>
-              )}
+            <div className="no-print flex flex-wrap items-center gap-3 border-t border-[#1F1F1F] pt-6">
+              <Link
+                to={trackingPath}
+                className="inline-flex items-center gap-2 bg-[#D4FF00] px-5 py-3 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase transition-colors hover:bg-[#B8DF00]"
+              >
+                <span>Open Tracker</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 border border-[#333333] px-4 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-2 px-3 py-3 font-mono text-xs tracking-wider text-[#888888] uppercase hover:text-[#F5F5EB]"
+              >
+                New Request
+              </button>
             </div>
+          </div>
+
+          {/* RIGHT ZONE: Custody QR Label Panel */}
+          <div className="flex flex-col items-center justify-center border-t border-[#1F1F1F] bg-[#090909] p-8 text-center sm:p-10 md:col-span-5 md:border-l md:border-t-0">
+            <p className="mb-5 font-mono text-[10px] tracking-[0.2em] text-[#777777] uppercase">
+              Custody QR Label
+            </p>
+            {qrLoading ? (
+              <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
+                Generating QR label&hellip;
+              </p>
+            ) : qrObjectUrl ? (
+              <>
+                <div className="bg-[#F5F5EB] p-3">
+                  <img
+                    src={qrObjectUrl}
+                    alt={`QR label for ${created.referenceCode}`}
+                    className="h-44 w-44 grayscale contrast-200"
+                  />
+                </div>
+                <p className="mt-4 font-mono text-xs font-bold tracking-wider text-[#F5F5EB]">
+                  {created.referenceCode}
+                </p>
+                <a
+                  href={qrObjectUrl}
+                  download={`ecotrack-${created.referenceCode}.png`}
+                  className="no-print mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-[#888888] uppercase hover:text-[#D4FF00]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download QR PNG</span>
+                </a>
+              </>
+            ) : (
+              <p className="font-mono text-xs text-[#888888]">
+                QR preview unavailable — your tracking link is active.
+              </p>
+            )}
           </div>
         </div>
       </div>
