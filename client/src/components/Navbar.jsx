@@ -5,10 +5,10 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_LINKS = [
   { to: '/', label: 'HOME', end: true },
-  { to: '/guide', label: 'GUIDE' },
-  { to: '/drop-off', label: 'DROP-OFF HUBS' },
-  { to: '/submit', label: 'SUBMIT' },
+  { to: '/submit', label: 'SUBMIT E-WASTE' },
   { to: '/track', label: 'TRACK' },
+  { to: '/guide', label: 'GUIDE' },
+  { to: '/drop-off', label: 'DROP OFFS' },
 ];
 
 export function Navbar() {
