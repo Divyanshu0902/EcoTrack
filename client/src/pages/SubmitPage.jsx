@@ -16,7 +16,8 @@ import {
   fetchTrackingQrBlob,
   submitEWasteRequest,
 } from '../services/publicApi.js';
-import { DemoBadge, HazardBadge } from '../components/Badges.jsx';
+import { CategoryImage } from '../components/CategoryImage.jsx';
+import { DemoBadge } from '../components/Badges.jsx';
 import { CONDITION_OPTIONS, SOURCE_OPTIONS } from '../utils/statusMeta.js';
 
 const STEPS = [
@@ -24,6 +25,12 @@ const STEPS = [
   { num: 2, title: 'HANDOVER' },
   { num: 3, title: 'CONFIRM' },
 ];
+
+const HAZARD_DOT = {
+  HIGH: 'bg-rose-400 text-rose-300',
+  MEDIUM: 'bg-amber-300 text-amber-200',
+  LOW: 'bg-[#888888] text-[#888888]',
+};
 
 export function SubmitPage() {
   const [searchParams] = useSearchParams();
@@ -72,6 +79,7 @@ export function SubmitPage() {
           ...prev,
           itemTypeId: prev.itemTypeId || String(types[0]?.id || ''),
           hubId: prev.hubId || String(hubList[0]?.id || ''),
+          intakeMethod: hubList.length === 0 && !initialHubId ? 'PICKUP' : prev.intakeMethod,
         }));
       })
       .catch((err) => {
@@ -83,7 +91,7 @@ export function SubmitPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialHubId]);
 
   useEffect(() => {
     return () => {
@@ -266,13 +274,14 @@ export function SubmitPage() {
   if (created) {
     const trackingPath = created.trackingPath || `/track#${created.trackingToken}`;
     const fullTrackingUrl = created.trackingUrl || `${window.location.origin}${trackingPath}`;
+
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <div className="border border-[#D4FF00] bg-[#1A1A1A] p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2A2A] pb-5">
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <div className="border border-[#D4FF00]/60 bg-[#141414] p-6 sm:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] pb-6">
             <div>
               <p className="font-mono text-xs tracking-[0.2em] text-[#D4FF00] uppercase">
-                INTAKE CONFIRMED // CUSTODY RECORD CREATED
+                INTAKE CONFIRMED
               </p>
               <h1 className="mt-2 font-display text-5xl tracking-wide text-[#F5F5EB] uppercase">
                 {created.referenceCode}
@@ -281,36 +290,35 @@ export function SubmitPage() {
             {created.isDemo && <DemoBadge label="DEMO REQUEST" />}
           </div>
 
-          <div className="mt-6 grid gap-8 md:grid-cols-12">
-            <div className="space-y-4 md:col-span-7">
-              <div className="border border-amber-500/60 bg-[#080808] p-4 text-xs leading-5 text-amber-200">
-                <strong className="font-mono uppercase text-[#D4FF00]">Save this private link:</strong>{' '}
-                For your privacy, EcoTrack stores only a cryptographic hash of your tracking token.
-                We cannot re-send this link later.
-              </div>
+          <div className="mt-8 grid gap-8 md:grid-cols-12">
+            <div className="space-y-5 md:col-span-7">
+              <p className="border-l-2 border-amber-400/70 pl-4 text-xs leading-5 text-[#F5F5EB]/85">
+                <strong className="font-mono uppercase text-[#D4FF00]">Save your private link:</strong>{' '}
+                EcoTrack stores only a SHA-256 hash of your token and cannot recover this link later.
+              </p>
 
               <div>
                 <label
                   htmlFor="tracking-link-output"
-                  className="block font-mono text-[11px] font-semibold tracking-wider text-[#888888] uppercase"
+                  className="block font-mono text-[11px] tracking-wider text-[#888888] uppercase"
                 >
                   Private Tracking URL
                 </label>
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-2 flex gap-2">
                   <input
                     id="tracking-link-output"
                     type="text"
                     readOnly
                     value={fullTrackingUrl}
-                    className="w-full border border-[#444444] bg-[#080808] px-3 py-2 font-mono text-xs text-[#F5F5EB]"
+                    className="w-full border border-[#333333] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB]"
                   />
                   <button
                     type="button"
                     onClick={() => handleCopyLink(fullTrackingUrl)}
-                    className="inline-flex shrink-0 items-center gap-1.5 bg-[#D4FF00] px-4 py-2 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
+                    className="inline-flex shrink-0 items-center gap-1.5 bg-[#D4FF00] px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copied ? 'Copied' : 'Copy Link'}</span>
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
               </div>
@@ -318,37 +326,37 @@ export function SubmitPage() {
               <div className="no-print flex flex-wrap gap-3 pt-2">
                 <Link
                   to={trackingPath}
-                  className="inline-flex items-center gap-2 bg-[#D4FF00] px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
+                  className="inline-flex items-center gap-2 bg-[#D4FF00] px-5 py-2.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00]"
                 >
-                  <span>Open Tracking Page</span>
+                  <span>Open Tracker</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 border border-[#444444] bg-[#080808] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                  className="inline-flex items-center gap-2 border border-[#333333] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print Label</span>
+                  <span>Print</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 border border-[#444444] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase hover:text-[#F5F5EB]"
+                  className="inline-flex items-center gap-2 px-3 py-2.5 font-mono text-xs tracking-wider text-[#888888] uppercase hover:text-[#F5F5EB]"
                 >
-                  Submit Another Request
+                  New Request
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center border border-[#2A2A2A] bg-[#080808] p-5 text-center md:col-span-5">
+            <div className="flex flex-col items-center justify-center bg-[#080808] p-6 text-center md:col-span-5">
               {qrLoading ? (
                 <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
                   Generating QR label&hellip;
                 </p>
               ) : qrObjectUrl ? (
                 <>
-                  <div className="bg-white p-2">
+                  <div className="bg-white p-2.5">
                     <img
                       src={qrObjectUrl}
                       alt={`QR label for ${created.referenceCode}`}
@@ -361,7 +369,7 @@ export function SubmitPage() {
                   <a
                     href={qrObjectUrl}
                     download={`ecotrack-${created.referenceCode}.png`}
-                    className="no-print mt-3 inline-flex items-center gap-1.5 border border-[#444444] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#D4FF00] uppercase hover:border-[#D4FF00]"
+                    className="no-print mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#D4FF00] uppercase hover:underline"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Download QR PNG</span>
@@ -369,7 +377,7 @@ export function SubmitPage() {
                 </>
               ) : (
                 <p className="font-mono text-xs text-[#888888]">
-                  QR label could not be previewed, but your tracking link is active.
+                  QR preview unavailable — your tracking link above is active.
                 </p>
               )}
             </div>
@@ -382,24 +390,22 @@ export function SubmitPage() {
   return (
     <div className="bg-[#080808] text-[#F5F5EB]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid border-x border-[#2A2A2A] lg:grid-cols-12">
-          {/* LEFT PANEL: Condensed Heading + 3-Step Vertical Progress */}
-          <aside className="border-b border-[#2A2A2A] p-6 sm:p-10 lg:col-span-4 lg:border-b-0 lg:border-r">
+        <div className="grid border-x border-[#1F1F1F] lg:grid-cols-12">
+          {/* LEFT PANEL: Editorial Heading + 3-Step Progress */}
+          <aside className="border-b border-[#1F1F1F] p-6 sm:p-10 lg:col-span-4 lg:border-b-0 lg:border-r">
             <p className="font-mono text-xs tracking-[0.22em] text-[#888888] uppercase">
-              SUBMIT E-WASTE
+              INTAKE WORKFLOW
             </p>
             <h1 className="mt-4 font-display text-6xl leading-[0.88] tracking-[0.02em] text-[#F5F5EB] uppercase">
               SUBMIT
               <br />
               A REQUEST <span className="text-[#D4FF00]">/</span>
             </h1>
-            <p className="mt-4 text-sm leading-6 text-[#888888]">
-              One item category per request. After submission, EcoTrack generates a private tracking
-              link and QR label.
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#888888]">
+              Select one category per request to receive a private tracking link and QR label.
             </p>
 
-            {/* Vertical 3-Step Progress Indicator */}
-            <ol className="mt-10 space-y-5" aria-label="Submission steps">
+            <ol className="mt-12 space-y-6" aria-label="Submission steps">
               {STEPS.map((s) => {
                 const isActive = step === s.num;
                 const isDone = step > s.num;
@@ -414,12 +420,12 @@ export function SubmitPage() {
                       className="flex w-full items-center gap-4 text-left"
                     >
                       <span
-                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold ${
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold transition-colors ${
                           isActive
                             ? 'border-[#D4FF00] bg-[#D4FF00] text-[#080808]'
                             : isDone
-                              ? 'border-[#D4FF00] bg-[#1A1A1A] text-[#D4FF00]'
-                              : 'border-[#444444] bg-[#080808] text-[#888888]'
+                              ? 'border-[#D4FF00] bg-[#141414] text-[#D4FF00]'
+                              : 'border-[#333333] bg-[#080808] text-[#888888]'
                         }`}
                       >
                         {isDone ? <Check className="h-4 w-4" aria-hidden="true" /> : s.num}
@@ -442,47 +448,51 @@ export function SubmitPage() {
           <section className="p-6 sm:p-10 lg:col-span-8">
             {catalogLoading && (
               <p className="font-mono text-xs uppercase tracking-wider text-[#888888]">
-                Loading item categories and hubs&hellip;
+                Loading item categories&hellip;
               </p>
             )}
             {catalogError && (
               <div
                 role="alert"
-                className="border border-rose-500/70 bg-[#1A1A1A] p-4 font-mono text-xs text-rose-300"
+                className="border-l-2 border-rose-500 bg-[#141414] p-4 font-mono text-xs text-rose-300"
               >
                 Could not load intake catalog: {catalogError}
               </div>
             )}
 
             {!catalogLoading && !catalogError && (
-              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-8" noValidate>
                 {submitError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 border border-rose-500/70 bg-[#1A1A1A] p-4 font-mono text-xs text-rose-300"
+                    className="flex items-start gap-2.5 border-l-2 border-rose-500 bg-[#141414] p-4 font-mono text-xs text-rose-300"
                   >
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
                     <span>{submitError}</span>
                   </div>
                 )}
 
-                {/* STEP 1: ITEM DETAILS */}
+                {/* STEP 1: IMAGE-LED CATEGORY SELECTION */}
                 {step === 1 && (
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     <fieldset>
                       <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
-                        01 // SELECT ITEM TYPE *
+                        01 // CHOOSE CATEGORY *
                       </legend>
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {itemTypes.map((type) => {
                           const selected = String(form.itemTypeId) === String(type.id);
+                          const hazardStyle = HAZARD_DOT[type.hazardLevel] || HAZARD_DOT.LOW;
+                          const dotColor = hazardStyle.split(' ')[0];
+                          const textColor = hazardStyle.split(' ')[1];
+
                           return (
                             <label
                               key={type.id}
-                              className={`flex cursor-pointer flex-col justify-between border p-4 transition-colors ${
+                              className={`group relative flex cursor-pointer flex-col overflow-hidden transition-all ${
                                 selected
-                                  ? 'border-[#D4FF00] bg-[#1A1A1A]'
-                                  : 'border-[#2A2A2A] bg-[#080808] hover:border-[#444444]'
+                                  ? 'bg-[#161616] ring-1 ring-[#D4FF00]'
+                                  : 'bg-[#111111] ring-1 ring-[#222222] hover:ring-[#444444]'
                               }`}
                             >
                               <input
@@ -493,15 +503,33 @@ export function SubmitPage() {
                                 onChange={(e) => updateField('itemTypeId', e.target.value)}
                                 className="sr-only"
                               />
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="font-mono text-xs font-bold tracking-wide text-[#F5F5EB] uppercase">
-                                  {type.name}
-                                </span>
-                                <HazardBadge level={type.hazardLevel} />
+                              <div className="relative">
+                                <CategoryImage slug={type.slug} name={type.name} />
+                                {selected && (
+                                  <span
+                                    className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center bg-[#D4FF00] text-[#080808]"
+                                    aria-hidden="true"
+                                  >
+                                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                                  </span>
+                                )}
                               </div>
-                              <p className="mt-2 line-clamp-2 text-xs text-[#888888]">
-                                {type.shortDescription}
-                              </p>
+
+                              <div className="flex flex-1 flex-col justify-between p-4">
+                                <div>
+                                  <h2 className="font-sans text-sm font-semibold leading-snug text-[#F5F5EB]">
+                                    {type.name}
+                                  </h2>
+                                  <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#888888]">
+                                    {type.shortDescription}
+                                  </p>
+                                </div>
+
+                                <div className="mt-3 flex items-center gap-1.5 pt-2 font-mono text-[10px] tracking-wider uppercase">
+                                  <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} aria-hidden="true" />
+                                  <span className={textColor}>{type.hazardLevel} HAZARD</span>
+                                </div>
+                              </div>
                             </label>
                           );
                         })}
@@ -513,23 +541,19 @@ export function SubmitPage() {
                       )}
                     </fieldset>
 
-                    {selectedItem && (
-                      <div className="border border-[#2A2A2A] bg-[#1A1A1A] p-4 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono font-bold uppercase text-[#D4FF00]">
-                            SAFETY &amp; PREPARATION // {selectedItem.name}
-                          </span>
-                          <HazardBadge level={selectedItem.hazardLevel} />
-                        </div>
-                        {selectedItem.safetyWarning && (
-                          <p className="mt-2 text-rose-300">{selectedItem.safetyWarning}</p>
-                        )}
+                    {selectedItem?.safetyWarning && (
+                      <div className="flex items-start gap-3 border-l-2 border-rose-500/80 bg-[#141414] px-4 py-3 text-xs leading-5 text-rose-200">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+                        <span>
+                          <strong className="font-mono uppercase text-rose-300">{selectedItem.name}:</strong>{' '}
+                          {selectedItem.safetyWarning}
+                        </span>
                       </div>
                     )}
 
                     <fieldset>
                       <legend className="font-mono text-xs font-semibold tracking-[0.18em] text-[#888888] uppercase">
-                        02 // ITEM CONDITION *
+                        02 // CONDITION *
                       </legend>
                       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {CONDITION_OPTIONS.map((opt) => {
@@ -537,10 +561,10 @@ export function SubmitPage() {
                           return (
                             <label
                               key={opt.value}
-                              className={`flex cursor-pointer items-center gap-2 border px-3 py-2.5 font-mono text-xs uppercase transition-colors ${
+                              className={`flex cursor-pointer items-center gap-2.5 px-3.5 py-3 font-mono text-xs uppercase transition-colors ${
                                 selected
-                                  ? 'border-[#D4FF00] bg-[#1A1A1A] text-[#D4FF00]'
-                                  : 'border-[#2A2A2A] bg-[#080808] text-[#888888] hover:border-[#444444] hover:text-[#F5F5EB]'
+                                  ? 'bg-[#161616] text-[#D4FF00] ring-1 ring-[#D4FF00]'
+                                  : 'bg-[#111111] text-[#888888] ring-1 ring-[#262626] hover:text-[#F5F5EB]'
                               }`}
                             >
                               <input
@@ -552,8 +576,8 @@ export function SubmitPage() {
                                 className="sr-only"
                               />
                               <span
-                                className={`h-2.5 w-2.5 rounded-full border ${
-                                  selected ? 'border-[#D4FF00] bg-[#D4FF00]' : 'border-[#444444]'
+                                className={`h-2 w-2 rounded-full ${
+                                  selected ? 'bg-[#D4FF00]' : 'bg-[#444444]'
                                 }`}
                                 aria-hidden="true"
                               />
@@ -564,11 +588,11 @@ export function SubmitPage() {
                       </div>
                     </fieldset>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-5 sm:grid-cols-3">
                       <div>
                         <label
                           htmlFor="quantity"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Quantity *
                         </label>
@@ -583,7 +607,7 @@ export function SubmitPage() {
                           onChange={(e) => updateField('quantity', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.quantity)}
                           aria-describedby={fieldErrors.quantity ? 'quantity-err' : undefined}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.quantity && (
                           <p id="quantity-err" className="mt-1 font-mono text-xs text-rose-400">
@@ -595,7 +619,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="sourceType"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Source *
                         </label>
@@ -604,7 +628,7 @@ export function SubmitPage() {
                           name="sourceType"
                           value={form.sourceType}
                           onChange={(e) => updateField('sourceType', e.target.value)}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         >
                           {SOURCE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -617,7 +641,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="customLabel"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Model / Note (Optional)
                         </label>
@@ -629,12 +653,12 @@ export function SubmitPage() {
                           value={form.customLabel}
                           onChange={(e) => updateField('customLabel', e.target.value)}
                           placeholder="e.g., Dell Latitude 5420"
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] placeholder-[#888888] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] placeholder-[#666666] focus:border-[#D4FF00] focus:outline-none"
                         />
                       </div>
                     </div>
 
-                    <div className="flex justify-end border-t border-[#2A2A2A] pt-5">
+                    <div className="flex justify-end border-t border-[#1F1F1F] pt-6">
                       <button
                         type="button"
                         onClick={() => handleNextStep(2)}
@@ -658,21 +682,24 @@ export function SubmitPage() {
                         {[
                           {
                             value: 'DROP_OFF',
-                            title: 'Drop-Off at Collection Hub',
-                            desc: 'Bring item to a selected hub (DEMO hubs available).',
+                            title: 'Drop-Off at Hub',
+                            desc:
+                              hubs.length > 0
+                                ? 'Hand off item at a listed collection hub.'
+                                : 'No verified hubs listed yet — choose Pickup or check Drop Offs.',
                           },
                           {
                             value: 'PICKUP',
-                            title: 'Request Pickup Coordination',
-                            desc: 'Requires general locality and phone or email.',
+                            title: 'Pickup Coordination',
+                            desc: 'Provide general locality and phone or email.',
                           },
                         ].map((opt) => (
                           <label
                             key={opt.value}
-                            className={`cursor-pointer border p-4 transition-colors ${
+                            className={`cursor-pointer p-4 transition-colors ${
                               form.intakeMethod === opt.value
-                                ? 'border-[#D4FF00] bg-[#1A1A1A]'
-                                : 'border-[#2A2A2A] bg-[#080808] hover:border-[#444444]'
+                                ? 'bg-[#161616] ring-1 ring-[#D4FF00]'
+                                : 'bg-[#111111] ring-1 ring-[#262626] hover:ring-[#444444]'
                             }`}
                           >
                             <input
@@ -696,9 +723,9 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="hubId"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
-                          Select Drop-Off Hub (DEMO) *
+                          Select Drop-Off Hub *
                         </label>
                         <select
                           id="hubId"
@@ -706,9 +733,11 @@ export function SubmitPage() {
                           value={form.hubId}
                           onChange={(e) => updateField('hubId', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.hubId)}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 font-mono text-xs text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         >
-                          <option value="">Choose a hub...</option>
+                          <option value="">
+                            {hubs.length > 0 ? 'Choose a hub...' : 'No hubs currently listed'}
+                          </option>
                           {hubs.map((hub) => (
                             <option key={hub.id} value={hub.id}>
                               {hub.name} — {hub.cityArea}
@@ -723,7 +752,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="pickupArea"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           General Locality / Pickup Area *
                         </label>
@@ -737,7 +766,7 @@ export function SubmitPage() {
                           placeholder="Neighborhood or sector (avoid full street address)"
                           aria-invalid={Boolean(fieldErrors.pickupArea)}
                           aria-describedby={fieldErrors.pickupArea ? 'pickupArea-err' : undefined}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] placeholder-[#888888] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] placeholder-[#666666] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.pickupArea && (
                           <p id="pickupArea-err" className="mt-1 font-mono text-xs text-rose-400">
@@ -747,13 +776,13 @@ export function SubmitPage() {
                       </div>
                     )}
 
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:grid-cols-2">
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterName"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
-                          Your Name or Organization Contact *
+                          Name or Organization Contact *
                         </label>
                         <input
                           id="submitterName"
@@ -766,7 +795,7 @@ export function SubmitPage() {
                           onChange={(e) => updateField('submitterName', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.submitterName)}
                           aria-describedby={fieldErrors.submitterName ? 'name-err' : undefined}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.submitterName && (
                           <p id="name-err" className="mt-1 font-mono text-xs text-rose-400">
@@ -778,7 +807,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="submitterEmail"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Email {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
                         </label>
@@ -794,7 +823,7 @@ export function SubmitPage() {
                           onChange={(e) => updateField('submitterEmail', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.submitterEmail)}
                           aria-describedby={fieldErrors.submitterEmail ? 'email-err' : undefined}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.submitterEmail && (
                           <p id="email-err" className="mt-1 font-mono text-xs text-rose-400">
@@ -806,7 +835,7 @@ export function SubmitPage() {
                       <div>
                         <label
                           htmlFor="contactPhone"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Phone {form.intakeMethod === 'DROP_OFF' ? '(Optional)' : '(Email or Phone)'}
                         </label>
@@ -819,7 +848,7 @@ export function SubmitPage() {
                           onChange={(e) => updateField('contactPhone', e.target.value)}
                           aria-invalid={Boolean(fieldErrors.contactPhone)}
                           aria-describedby={fieldErrors.contactPhone ? 'phone-err' : undefined}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                         {fieldErrors.contactPhone && (
                           <p id="phone-err" className="mt-1 font-mono text-xs text-rose-400">
@@ -831,7 +860,7 @@ export function SubmitPage() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="submitterNotes"
-                          className="block font-mono text-xs font-semibold tracking-wider text-[#888888] uppercase"
+                          className="block font-mono text-xs tracking-wider text-[#888888] uppercase"
                         >
                           Notes for Staff (Optional, private)
                         </label>
@@ -842,16 +871,16 @@ export function SubmitPage() {
                           maxLength={500}
                           value={form.submitterNotes}
                           onChange={(e) => updateField('submitterNotes', e.target.value)}
-                          className="mt-1.5 w-full border border-[#444444] bg-[#080808] px-3 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
+                          className="mt-2 w-full border border-[#2C2C2C] bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5EB] focus:border-[#D4FF00] focus:outline-none"
                         />
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A2A] pt-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-6">
                       <button
                         type="button"
                         onClick={() => setStep(1)}
-                        className="inline-flex items-center gap-2 border border-[#444444] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                        className="inline-flex items-center gap-2 border border-[#333333] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>BACK</span>
@@ -871,26 +900,26 @@ export function SubmitPage() {
                 {/* STEP 3: REVIEW & CONFIRM */}
                 {step === 3 && (
                   <div className="space-y-6">
-                    <div className="border border-[#2A2A2A] bg-[#1A1A1A] p-5">
+                    <div className="bg-[#121212] p-6 ring-1 ring-[#262626]">
                       <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D4FF00] uppercase">
-                        04 // REVIEW INTAKE SUMMARY
+                        04 // REVIEW SUMMARY
                       </p>
-                      <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-2">
+                      <dl className="mt-5 grid gap-5 text-xs sm:grid-cols-2">
                         <div>
-                          <dt className="font-mono text-[#888888] uppercase">Item Category</dt>
-                          <dd className="mt-1 font-semibold text-[#F5F5EB]">
+                          <dt className="font-mono text-[#888888] uppercase">Category</dt>
+                          <dd className="mt-1 text-sm font-semibold text-[#F5F5EB]">
                             {selectedItem?.name || '—'}
                           </dd>
                         </div>
                         <div>
                           <dt className="font-mono text-[#888888] uppercase">Quantity &amp; Condition</dt>
-                          <dd className="mt-1 text-[#F5F5EB]">
+                          <dd className="mt-1 text-sm text-[#F5F5EB]">
                             {form.quantity} × ({form.condition})
                           </dd>
                         </div>
                         <div>
-                          <dt className="font-mono text-[#888888] uppercase">Intake Method</dt>
-                          <dd className="mt-1 text-[#F5F5EB]">
+                          <dt className="font-mono text-[#888888] uppercase">Handover</dt>
+                          <dd className="mt-1 text-sm text-[#F5F5EB]">
                             {form.intakeMethod === 'DROP_OFF'
                               ? `Drop-Off (${selectedHub?.name || 'Selected hub'})`
                               : `Pickup (${form.pickupArea})`}
@@ -898,7 +927,7 @@ export function SubmitPage() {
                         </div>
                         <div>
                           <dt className="font-mono text-[#888888] uppercase">Contact (Private)</dt>
-                          <dd className="mt-1 text-[#F5F5EB]">
+                          <dd className="mt-1 text-sm text-[#F5F5EB]">
                             {form.submitterName}
                             {form.contactPhone ? ` · ${form.contactPhone}` : ''}
                             {form.submitterEmail ? ` · ${form.submitterEmail}` : ''}
@@ -908,14 +937,15 @@ export function SubmitPage() {
                     </div>
 
                     {selectedItem?.hazardLevel === 'HIGH' && (
-                      <div className="border border-rose-500/70 bg-[#1A1A1A] p-4 text-xs">
-                        <div className="flex items-start gap-2.5 text-rose-300">
+                      <div className="border-l-2 border-rose-500 bg-[#141414] p-5 text-xs">
+                        <div className="flex items-start gap-2.5 text-rose-200">
                           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
                           <span>
-                            <strong>High-Hazard Item:</strong> {selectedItem.safetyWarning}
+                            <strong className="font-mono uppercase text-rose-300">High-Hazard Notice:</strong>{' '}
+                            {selectedItem.safetyWarning}
                           </span>
                         </div>
-                        <label className="mt-3 flex cursor-pointer items-start gap-2.5 border-t border-[#2A2A2A] pt-3 text-[#F5F5EB]">
+                        <label className="mt-4 flex cursor-pointer items-start gap-2.5 border-t border-[#242424] pt-4 text-[#F5F5EB]">
                           <input
                             type="checkbox"
                             checked={form.hazardAcknowledged}
@@ -924,8 +954,8 @@ export function SubmitPage() {
                             className="mt-0.5 h-4 w-4 accent-[#D4FF00]"
                           />
                           <span>
-                            I confirm I have read the safety warning and will handle/package this
-                            item safely before handoff. *
+                            I have read the safety warning and will package this item safely before
+                            handoff. *
                           </span>
                         </label>
                         {fieldErrors.hazardAcknowledged && (
@@ -936,11 +966,11 @@ export function SubmitPage() {
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A2A] pt-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-6">
                       <button
                         type="button"
                         onClick={() => setStep(2)}
-                        className="inline-flex items-center gap-2 border border-[#444444] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
+                        className="inline-flex items-center gap-2 border border-[#333333] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase hover:border-[#D4FF00]"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>BACK</span>
