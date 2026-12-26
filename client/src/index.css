@@ -32,6 +32,56 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+@keyframes check-stroke {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes check-circle-pop {
+  0% {
+    transform: scale(1);
+    background-color: #0D0D0D;
+    border-color: #444444;
+    box-shadow: 0 0 0 0 rgba(212, 255, 0, 0);
+  }
+  25% {
+    background-color: #D4FF00;
+    border-color: #D4FF00;
+    box-shadow: 0 0 0 0 rgba(212, 255, 0, 0.55);
+  }
+  60% {
+    transform: scale(1.22);
+    background-color: #D4FF00;
+    border-color: #D4FF00;
+    box-shadow: 0 0 0 8px rgba(212, 255, 0, 0);
+  }
+  100% {
+    transform: scale(1);
+    background-color: #D4FF00;
+    border-color: #D4FF00;
+    box-shadow: 0 0 0 0 rgba(212, 255, 0, 0);
+  }
+}
+
+.animate-check-circle-once {
+  animation: check-circle-pop 700ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms 1 both;
+}
+
+.animate-check-stroke-once {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: check-stroke 550ms cubic-bezier(0.22, 1, 0.36, 1) 1260ms 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

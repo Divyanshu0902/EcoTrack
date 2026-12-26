@@ -203,19 +203,29 @@ export function TrackPage() {
                           return (
                             <div key={lbl} className="relative z-10 flex flex-col items-center">
                               <span
-                                className={`relative flex h-4 w-4 items-center justify-center rounded-full border-2 ${completed
+                                key={active ? `${record.referenceCode}-active-dot` : lbl}
+                                className={`relative flex h-4 w-4 items-center justify-center rounded-full border-2 ${reached
                                   ? 'border-[#D4FF00] bg-[#D4FF00]'
-                                  : active
-                                    ? 'border-[#D4FF00] bg-[#D4FF00] ring-4 ring-[#D4FF00]/20'
-                                    : 'border-[#444444] bg-[#0D0D0D]'
-                                  }`}
+                                  : 'border-[#444444] bg-[#0D0D0D]'
+                                  } ${active ? 'animate-check-circle-once' : ''}`}
                                 aria-hidden="true"
                               >
-                                {active && stage < 4 && (
-                                  <span className="absolute -inset-1 animate-ping rounded-full bg-[#D4FF00]/60 [animation-duration:1.6s] motion-reduce:animate-none" />
-                                )}
-                                {completed && (
-                                  <Check className="h-2.5 w-2.5 text-[#080808]" strokeWidth={3} />
+                                {reached && (
+                                  <svg
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    className="h-3 w-3 text-[#080808]"
+                                  >
+                                    <path
+                                      d="M4.5 10.5l3.5 3.5 7.5-7.5"
+                                      pathLength="1"
+                                      stroke="currentColor"
+                                      strokeWidth="2.75"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      className={active ? 'animate-check-stroke-once' : ''}
+                                    />
+                                  </svg>
                                 )}
                               </span>
                               <span
