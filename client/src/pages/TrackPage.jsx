@@ -5,7 +5,7 @@ import { lookupTracking } from '../services/publicApi.js';
 import { CustodyTimeline } from '../components/CustodyTimeline.jsx';
 import { QrScanner } from '../components/QrScanner.jsx';
 import { CategoryImage } from '../components/CategoryImage.jsx';
-import { DemoBadge, HazardBadge, StatusBadge } from '../components/Badges.jsx';
+import { HazardBadge } from '../components/Badges.jsx';
 import { CONDITION_OPTIONS } from '../utils/statusMeta.js';
 
 const ECO_REFERENCE_PATTERN = /^ECO-\d{2}-[A-Z0-9]{4,8}$/i;
@@ -173,48 +173,41 @@ export function TrackPage() {
             ) : (
               <div className="space-y-8">
                 <div className="border border-[#242424] bg-[#0D0D0D] p-6 sm:p-8">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      {record.itemType?.slug && (
-                        <div className="hidden w-20 shrink-0 border border-[#1F1F1F] sm:block">
-                          <CategoryImage
-                            slug={record.itemType.slug}
-                            name={record.itemType.name}
-                            variant="line"
-                          />
-                        </div>
-                      )}
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h2 className="font-display text-4xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-5xl">
-                            {record.referenceCode}
-                          </h2>
-                          {record.isDemo && <DemoBadge label="DEMO" />}
-                        </div>
-                        {record.itemType?.name && (
-                          <p className="mt-1.5 font-mono text-xs text-[#888888]">
-                            {record.itemType.name} · {record.quantity} unit
-                            {Number(record.quantity) === 1 ? '' : 's'}
-                          </p>
-                        )}
+                  <div className="flex items-center gap-4">
+                    {record.itemType?.slug && (
+                      <div className="hidden w-20 shrink-0 border border-[#1F1F1F] sm:block">
+                        <CategoryImage
+                          slug={record.itemType.slug}
+                          name={record.itemType.name}
+                          variant="line"
+                        />
                       </div>
+                    )}
+                    <div>
+                      <h2 className="font-display text-4xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-5xl">
+                        {record.referenceCode}
+                      </h2>
+                      {record.itemType?.name && (
+                        <p className="mt-1.5 font-mono text-xs text-[#888888]">
+                          {record.itemType.name} · {record.quantity} unit
+                          {Number(record.quantity) === 1 ? '' : 's'}
+                        </p>
+                      )}
                     </div>
-                    <StatusBadge status={record.status} />
                   </div>
 
                   {/* 4-Stage Progress Bar */}
                   {stage > 0 ? (
                     <div className="mt-6 border-t border-[#1F1F1F] pt-6">
-                      <div className="relative flex items-center justify-between">
+                      <div className="relative grid grid-cols-4">
                         <div
-                          className="absolute left-4 right-4 top-2 h-[1px] bg-[#262626]"
+                          className="absolute left-[12.5%] right-[12.5%] top-2 h-[1px] bg-[#262626]"
                           aria-hidden="true"
                         />
                         <div
-                          className="absolute left-4 top-2 h-[1px] bg-[#D4FF00] transition-all duration-300"
+                          className="absolute left-[12.5%] top-2 h-[1px] bg-[#D4FF00] transition-all duration-300"
                           style={{
-                            width: `calc(${((stage - 1) / (stageLabels.length - 1)) * 100}% - ${stage === stageLabels.length ? '2rem' : '0rem'
-                              })`,
+                            width: `${((stage - 1) / (stageLabels.length - 1)) * 75}%`,
                           }}
                           aria-hidden="true"
                         />
@@ -226,7 +219,7 @@ export function TrackPage() {
                           return (
                             <div key={lbl} className="relative z-10 flex flex-col items-center">
                               <span
-                                className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${completed
+                                className={`relative flex h-4 w-4 items-center justify-center rounded-full border-2 ${completed
                                   ? 'border-[#D4FF00] bg-[#D4FF00]'
                                   : active
                                     ? 'border-[#D4FF00] bg-[#D4FF00] ring-4 ring-[#D4FF00]/20'
@@ -234,12 +227,15 @@ export function TrackPage() {
                                   }`}
                                 aria-hidden="true"
                               >
+                                {active && stage < 4 && (
+                                  <span className="absolute -inset-1 animate-ping rounded-full bg-[#D4FF00]/60 [animation-duration:1.6s] motion-reduce:animate-none" />
+                                )}
                                 {completed && (
                                   <Check className="h-2.5 w-2.5 text-[#080808]" strokeWidth={3} />
                                 )}
                               </span>
                               <span
-                                className={`mt-2.5 font-mono text-[10px] tracking-wider uppercase ${reached ? 'text-[#D4FF00]' : 'text-[#888888]'
+                                className={`mt-2.5 text-center font-mono text-[10px] tracking-wider uppercase ${reached ? 'text-[#D4FF00]' : 'text-[#888888]'
                                   }`}
                               >
                                 {lbl}
@@ -261,11 +257,9 @@ export function TrackPage() {
                     <div>
                       <dt className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-[#777777] uppercase">
                         <Package className="h-3.5 w-3.5 text-[#666666]" strokeWidth={1.5} aria-hidden="true" />
-                        <span>Item &amp; Condition</span>
+                        <span>Condition</span>
                       </dt>
                       <dd className="mt-1.5 text-sm font-medium text-[#F5F5EB]">
-                        {record.itemType?.name || '—'} · {record.quantity} unit
-                        {Number(record.quantity) === 1 ? '' : 's'} ·{' '}
                         {CONDITION_OPTIONS.find((c) => c.value === record.condition)?.label ||
                           record.condition}
                       </dd>
@@ -288,8 +282,8 @@ export function TrackPage() {
                         )}
                         <span>Intake Method</span>
                       </dt>
-                      <dd className="mt-1.5 font-mono text-xs text-[#F5F5EB]">
-                        {record.intakeMethod === 'DROP_OFF' ? 'DROP-OFF' : 'PICKUP'}
+                      <dd className="mt-1.5 text-sm font-medium text-[#F5F5EB]">
+                        {record.intakeMethod === 'DROP_OFF' ? 'Drop-Off' : 'Pickup'}
                       </dd>
                     </div>
                     <div>
@@ -297,7 +291,7 @@ export function TrackPage() {
                         <Building2 className="h-3.5 w-3.5 text-[#666666]" strokeWidth={1.5} aria-hidden="true" />
                         <span>Hub / Location</span>
                       </dt>
-                      <dd className="mt-1.5 text-sm text-[#F5F5EB]">
+                      <dd className="mt-1.5 text-sm font-medium text-[#F5F5EB]">
                         {record.hub?.name || 'Coordinated Pickup'}
                       </dd>
                     </div>

@@ -36,15 +36,15 @@ export const STATUS_META = {
 export const HAZARD_META = {
   LOW: {
     label: 'LOW HAZARD',
-    classes: 'bg-[#1A1A1A] text-[#F5F5EB] border-[#444444]',
+    classes: 'bg-[#0D0D0D] text-[#888888] border-[#242424]',
   },
   MEDIUM: {
     label: 'MEDIUM HAZARD',
-    classes: 'bg-[#1A1A1A] text-amber-300 border-amber-500/60',
+    classes: 'bg-[#0D0D0D] text-[#F5F5EB] border-[#444444]',
   },
   HIGH: {
     label: 'HIGH HAZARD',
-    classes: 'bg-[#1A1A1A] text-rose-400 border-rose-500/70',
+    classes: 'bg-[#0D0D0D] text-[#D4FF00] border-[#D4FF00]/60',
   },
 };
 
