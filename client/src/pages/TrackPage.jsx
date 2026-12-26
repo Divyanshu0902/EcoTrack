@@ -22,21 +22,19 @@ export function TrackPage() {
   const location = useLocation();
   const [tokenInput, setTokenInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [record, setRecord] = useState(null);
 
   const runLookup = useCallback(async (rawToken) => {
     const token = String(rawToken || '').trim();
-    setError('');
 
     if (!token) {
-      setError('Paste your private tracking token or scan your QR label.');
+      window.alert('Paste your private tracking token or scan your QR label.');
       return;
     }
 
     if (ECO_REFERENCE_PATTERN.test(token)) {
       setRecord(null);
-      setError(
+      window.alert(
         'Short reference codes (ECO-...) cannot unlock tracking records for privacy protection. Use your private tracking link or QR label.'
       );
       return;
@@ -48,7 +46,7 @@ export function TrackPage() {
       setRecord(data);
     } catch (err) {
       setRecord(null);
-      setError(err.message || 'Tracking record not found.');
+      window.alert(err.message || 'Tracking record not found.');
     } finally {
       setLoading(false);
     }
@@ -97,16 +95,12 @@ export function TrackPage() {
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
                     placeholder="Private tracking token..."
-                    aria-invalid={Boolean(error)}
                     className="w-full bg-transparent py-3.5 pl-5 pr-9 font-mono text-xs text-[#F5F5EB] placeholder-[#666666] focus:outline-none"
                   />
                   {tokenInput && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setTokenInput('');
-                        setError('');
-                      }}
+                      onClick={() => setTokenInput('')}
                       aria-label="Clear tracking token"
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#666666] transition-colors hover:text-[#F5F5EB]"
                     >
@@ -125,15 +119,6 @@ export function TrackPage() {
                 </button>
               </div>
             </form>
-
-            {error && (
-              <div
-                role="alert"
-                className="mt-4 border-l-2 border-rose-500 bg-[#141414] p-3 font-mono text-xs leading-5 text-rose-300"
-              >
-                {error}
-              </div>
-            )}
 
             <div className="mt-8 border-t border-[#1F1F1F] pt-6">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
