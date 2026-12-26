@@ -115,10 +115,18 @@ export function QrScanner({ onTokenDetected }) {
       {/* Dedicated invisible container for file-based QR decoding */}
       <div id="qr-file-reader" className="hidden" aria-hidden="true" />
 
-      <div className="flex flex-wrap gap-3">
-        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#444444] bg-[#1A1A1A] px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]">
-          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Upload QR Image</span>
+      <div className="grid grid-cols-2 gap-4">
+        <label className="group flex aspect-square cursor-pointer flex-col items-center justify-center border border-[#242424] bg-[#0D0D0D] p-5 text-center transition-colors hover:border-[#D4FF00]">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#1F1F1F] bg-[#080808] transition-colors group-hover:border-[#D4FF00]/50">
+            <Upload
+              className="h-10 w-10 text-[#B5B5AE] transition-colors group-hover:text-[#D4FF00]"
+              strokeWidth={1.25}
+              aria-hidden="true"
+            />
+          </div>
+          <span className="mt-4 block font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase group-hover:text-[#D4FF00]">
+            Upload QR Image
+          </span>
           <input
             ref={fileInputRef}
             type="file"
@@ -132,19 +140,31 @@ export function QrScanner({ onTokenDetected }) {
           <button
             type="button"
             onClick={handleStartCamera}
-            className="inline-flex items-center gap-2 border border-[#444444] bg-[#080808] px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase transition-colors hover:border-[#D4FF00] hover:text-[#D4FF00]"
+            className="group flex aspect-square flex-col items-center justify-center border border-[#242424] bg-[#0D0D0D] p-5 text-center transition-colors hover:border-[#D4FF00]"
           >
-            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Scan with Camera</span>
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#1F1F1F] bg-[#080808] transition-colors group-hover:border-[#D4FF00]/50">
+              <Camera
+                className="h-10 w-10 text-[#B5B5AE] transition-colors group-hover:text-[#D4FF00]"
+                strokeWidth={1.25}
+                aria-hidden="true"
+              />
+            </div>
+            <span className="mt-4 block font-mono text-xs font-semibold tracking-wider text-[#F5F5EB] uppercase group-hover:text-[#D4FF00]">
+              Scan with Camera
+            </span>
           </button>
         ) : (
           <button
             type="button"
             onClick={handleStopCamera}
-            className="inline-flex items-center gap-2 border border-rose-500/70 bg-[#1A1A1A] px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-rose-400 uppercase hover:bg-rose-950/30"
+            className="flex aspect-square flex-col items-center justify-center border border-rose-500/70 bg-[#141414] p-5 text-center transition-colors hover:bg-rose-950/30"
           >
-            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Stop Camera</span>
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-rose-500/40 bg-[#080808]">
+              <XCircle className="h-10 w-10 text-rose-400" strokeWidth={1.25} aria-hidden="true" />
+            </div>
+            <span className="mt-4 block font-mono text-xs font-semibold tracking-wider text-rose-400 uppercase">
+              Stop Camera
+            </span>
           </button>
         )}
       </div>

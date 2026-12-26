@@ -76,10 +76,7 @@ export function TrackPage() {
         <div className="grid border-x border-[#1F1F1F] lg:grid-cols-12">
           {/* LEFT PANEL */}
           <section className="border-b border-[#1F1F1F] p-6 sm:p-10 lg:sticky lg:top-16 lg:col-span-5 lg:self-start lg:border-b-0">
-            <p className="font-mono text-xs tracking-[0.22em] text-[#888888] uppercase">
-              CUSTODY TRACKER
-            </p>
-            <h1 className="mt-4 font-display text-6xl leading-[0.88] tracking-[0.02em] text-[#F5F5EB] uppercase">
+            <h1 className="font-display text-6xl leading-[0.88] tracking-[0.02em] text-[#F5F5EB] uppercase">
               TRACK YOUR
               <br />
               E-WASTE <span className="text-[#D4FF00]">/</span>
@@ -92,7 +89,7 @@ export function TrackPage() {
               <label htmlFor="tracking-token-input" className="sr-only">
                 Private tracking token
               </label>
-              <div className="flex">
+              <div className="flex overflow-hidden rounded-full border-2 border-[#242424] bg-[#0D0D0D] transition-colors focus-within:border-[#D4FF00]">
                 <div className="relative flex-1">
                   <input
                     id="tracking-token-input"
@@ -101,7 +98,7 @@ export function TrackPage() {
                     onChange={(e) => setTokenInput(e.target.value)}
                     placeholder="Private tracking token..."
                     aria-invalid={Boolean(error)}
-                    className="w-full border border-[#2C2C2C] bg-[#111111] py-3 pl-3.5 pr-9 font-mono text-xs text-[#F5F5EB] placeholder-[#666666] focus:border-[#D4FF00] focus:outline-none"
+                    className="w-full bg-transparent py-3.5 pl-5 pr-9 font-mono text-xs text-[#F5F5EB] placeholder-[#666666] focus:outline-none"
                   />
                   {tokenInput && (
                     <button
@@ -121,7 +118,7 @@ export function TrackPage() {
                   type="submit"
                   disabled={loading}
                   aria-label="Track Request"
-                  className="inline-flex shrink-0 items-center gap-2 bg-[#D4FF00] px-5 py-3 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase hover:bg-[#B8DF00] disabled:opacity-60"
+                  className="inline-flex shrink-0 items-center gap-2 bg-[#D4FF00] px-5 py-3.5 font-mono text-xs font-bold tracking-wider text-[#080808] uppercase transition-colors hover:bg-[#B8DF00] disabled:opacity-60"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
                   <span>{loading ? '...' : 'TRACK'}</span>
@@ -140,7 +137,7 @@ export function TrackPage() {
 
             <div className="mt-8 border-t border-[#1F1F1F] pt-6">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-[#888888] uppercase">
-                QR LABEL SCAN
+                QR SCAN
               </p>
               <QrScanner
                 onTokenDetected={(detected) => {
@@ -216,9 +213,8 @@ export function TrackPage() {
                         <div
                           className="absolute left-4 top-2 h-[1px] bg-[#D4FF00] transition-all duration-300"
                           style={{
-                            width: `calc(${((stage - 1) / (stageLabels.length - 1)) * 100}% - ${
-                              stage === stageLabels.length ? '2rem' : '0rem'
-                            })`,
+                            width: `calc(${((stage - 1) / (stageLabels.length - 1)) * 100}% - ${stage === stageLabels.length ? '2rem' : '0rem'
+                              })`,
                           }}
                           aria-hidden="true"
                         />
@@ -230,13 +226,12 @@ export function TrackPage() {
                           return (
                             <div key={lbl} className="relative z-10 flex flex-col items-center">
                               <span
-                                className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
-                                  completed
-                                    ? 'border-[#D4FF00] bg-[#D4FF00]'
-                                    : active
-                                      ? 'border-[#D4FF00] bg-[#D4FF00] ring-4 ring-[#D4FF00]/20'
-                                      : 'border-[#444444] bg-[#0D0D0D]'
-                                }`}
+                                className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${completed
+                                  ? 'border-[#D4FF00] bg-[#D4FF00]'
+                                  : active
+                                    ? 'border-[#D4FF00] bg-[#D4FF00] ring-4 ring-[#D4FF00]/20'
+                                    : 'border-[#444444] bg-[#0D0D0D]'
+                                  }`}
                                 aria-hidden="true"
                               >
                                 {completed && (
@@ -244,9 +239,8 @@ export function TrackPage() {
                                 )}
                               </span>
                               <span
-                                className={`mt-2.5 font-mono text-[10px] tracking-wider uppercase ${
-                                  reached ? 'text-[#D4FF00]' : 'text-[#888888]'
-                                }`}
+                                className={`mt-2.5 font-mono text-[10px] tracking-wider uppercase ${reached ? 'text-[#D4FF00]' : 'text-[#888888]'
+                                  }`}
                               >
                                 {lbl}
                               </span>
