@@ -157,9 +157,9 @@ export function TrackPage() {
             ) : (
               <div className="space-y-8">
                 <div className="border border-[#242424] bg-[#0D0D0D] p-6 sm:p-8">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center justify-center gap-6">
                     {record.itemType?.slug && (
-                      <div className="hidden w-20 shrink-0 border border-[#1F1F1F] sm:block">
+                      <div className="hidden w-36 shrink-0 border border-[#1F1F1F] sm:block sm:w-44">
                         <CategoryImage
                           slug={record.itemType.slug}
                           name={record.itemType.name}
@@ -168,11 +168,11 @@ export function TrackPage() {
                       </div>
                     )}
                     <div>
-                      <h2 className="font-display text-4xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-5xl">
+                      <h2 className="font-display text-5xl leading-none tracking-wide text-[#F5F5EB] uppercase sm:text-6xl">
                         {record.referenceCode}
                       </h2>
                       {record.itemType?.name && (
-                        <p className="mt-1.5 font-mono text-xs text-[#888888]">
+                        <p className="mt-2 font-mono text-xs text-[#888888]">
                           {record.itemType.name} · {record.quantity} unit
                           {Number(record.quantity) === 1 ? '' : 's'}
                         </p>
@@ -182,7 +182,7 @@ export function TrackPage() {
 
                   {/* 4-Stage Progress Bar */}
                   {stage > 0 ? (
-                    <div className="mt-6 border-t border-[#1F1F1F] pt-6">
+                    <div className="mt-8">
                       <div className="relative grid grid-cols-4">
                         <div
                           className="absolute left-[12.5%] right-[12.5%] top-2 h-[1px] bg-[#262626]"
