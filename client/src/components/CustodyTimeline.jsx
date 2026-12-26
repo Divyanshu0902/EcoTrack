@@ -16,14 +16,16 @@ export function CustodyTimeline({ events = [] }) {
   }
 
   return (
-    <ol className="relative space-y-6 border-l border-[#242424] pl-6">
+    <ol className="relative space-y-6 border-l-2 border-[#242424] pl-7">
       {events.map((event, idx) => {
         const isLatest = idx === events.length - 1;
-        const verMeta = VERIFICATION_META[event.verificationLevel];
+        const verMeta =
+          event.verificationLevel === 'DEMO_SIMULATED'
+            ? null
+            : VERIFICATION_META[event.verificationLevel];
         const VerIcon = event.verificationLevel === 'FACILITY_CONFIRMED' ? ShieldCheck : Sparkles;
         const verColor =
-          event.verificationLevel === 'FACILITY_CONFIRMED' ||
-          event.verificationLevel === 'DEMO_SIMULATED'
+          event.verificationLevel === 'FACILITY_CONFIRMED'
             ? 'text-[#D4FF00]'
             : event.verificationLevel === 'OPERATOR_LOGGED'
               ? 'text-amber-300'
@@ -32,7 +34,7 @@ export function CustodyTimeline({ events = [] }) {
         return (
           <li key={`${event.toStatus}-${event.createdAt}-${idx}`} className="relative">
             <span
-              className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-[#0D0D0D] ${
+              className={`absolute -left-[36px] top-1 h-3.5 w-3.5 rounded-full border-2 bg-[#0D0D0D] ${
                 isLatest ? 'border-[#D4FF00]' : 'border-[#555555]'
               }`}
               aria-hidden="true"

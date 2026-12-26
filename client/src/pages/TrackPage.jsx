@@ -5,7 +5,6 @@ import { lookupTracking } from '../services/publicApi.js';
 import { CustodyTimeline } from '../components/CustodyTimeline.jsx';
 import { QrScanner } from '../components/QrScanner.jsx';
 import { CategoryImage } from '../components/CategoryImage.jsx';
-import { HazardBadge } from '../components/Badges.jsx';
 import { CONDITION_OPTIONS } from '../utils/statusMeta.js';
 
 const ECO_REFERENCE_PATTERN = /^ECO-\d{2}-[A-Z0-9]{4,8}$/i;
@@ -254,8 +253,12 @@ export function TrackPage() {
                         <ShieldAlert className="h-3.5 w-3.5 text-[#666666]" strokeWidth={1.5} aria-hidden="true" />
                         <span>Hazard Class</span>
                       </dt>
-                      <dd className="mt-1.5">
-                        <HazardBadge level={record.itemType?.hazardLevel || 'LOW'} />
+                      <dd className="mt-1.5 text-sm font-medium text-[#F5F5EB]">
+                        {record.itemType?.hazardLevel === 'HIGH'
+                          ? 'High Hazard'
+                          : record.itemType?.hazardLevel === 'MEDIUM'
+                            ? 'Medium Hazard'
+                            : 'Low Hazard'}
                       </dd>
                     </div>
                     <div>
